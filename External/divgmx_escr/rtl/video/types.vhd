@@ -1,0 +1,9 @@
+--library IEEE; 
+--use IEEE.std_logic_1164.all; 
+--use IEEE.std_logic_unsigned.all;
+--use IEEE.numeric_std.all; 
+--
+----объявляем тип для массива
+--package types is
+--	type escr_port_array is array (0 to 1023) of std_logic_vector(7 downto 0); --массив
+--end types;
