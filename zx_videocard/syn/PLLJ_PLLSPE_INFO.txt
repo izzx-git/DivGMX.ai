@@ -1,0 +1,5 @@
+PLL_Name	altpll0:U1|altpll:altpll_component|altpll_8sv2:auto_generated|pll1
+PLLJITTER	31
+PLLSPEmax	84
+PLLSPEmin	-53
+
