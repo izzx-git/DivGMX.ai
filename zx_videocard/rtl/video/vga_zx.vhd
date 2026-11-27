@@ -56,7 +56,8 @@ begin
 				if (sx mod 2) = 0 then
 					case (zx_x mod 8) is
 						when 0 =>
-							pixel <= pixel_reg(6);
+							pixel <= pixel_reg(6); -- shift left by 1 ZX pixel
+							addr_reg <= std_logic_vector(to_unsigned(((zx_y/64)*2048) + ((zx_y mod 8)*256) + (((zx_y/8) mod 8)*32) + (zx_x/8), 13));
 						when 1 =>
 							pixel <= pixel_reg(5);
 						when 2 =>
@@ -65,27 +66,25 @@ begin
 							pixel <= pixel_reg(3);
 						when 4 =>
 							pixel <= pixel_reg(2);
-							addr_reg <= std_logic_vector(to_unsigned(((zx_y/64)*2048) + ((zx_y mod 8)*256) + (((zx_y/8) mod 8)*32) + (zx_x/8), 13));
 						when 5 =>
 							pixel <= pixel_reg(1);
+							-- bitmap byte fetched at address set in state 0 (registered q_b)
 							vid_reg <= I_DATA;
 						when 6 =>
 							pixel <= pixel_reg(0);
 							addr_reg <= std_logic_vector(to_unsigned(6144 + ((zx_y/8)*32) + (zx_x/8), 13));
 						when 7 =>
-							pixel <= vid_reg(7);
+							pixel <= vid_reg(7); -- first pixel of next byte
 							pixel_reg <= vid_reg;
-							attr_reg <= I_DATA;
+							attr_reg <= I_DATA; -- attr fetched at address set in state 6
 							paper1 <= paper;
 						when others => null;
 					end case;
 				end if;
 			else
 				paper <= '0';
-				-- keep pipeline benign outside active area
-				if (hx = 0) then
-					paper1 <= '0';
-				end if;
+				pixel <= '0';
+				paper1 <= '0';
 			end if;
 		end if;
 	end process;

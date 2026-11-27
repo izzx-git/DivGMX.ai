@@ -91,7 +91,7 @@ TDO                          : 20        : output :                   :         
 nCE                          : 21        :        :                   :         : 1         :                
 GND                          : 22        : gnd    :                   :         :           :                
 CLK_50MHZ                    : 23        : input  : 3.3-V LVTTL       :         : 1         : Y              
-GND+                         : 24        :        :                   :         : 2         :                
+BUF_NINT                     : 24        : input  : 3.3-V LVTTL       :         : 2         : Y              
 GND+                         : 25        :        :                   :         : 2         :                
 VCCIO2                       : 26        : power  :                   : 3.3V    : 2         :                
 GND                          : 27        : gnd    :                   :         :           :                
@@ -101,7 +101,7 @@ DRAM_DQ[6]                   : 30        : bidir  : 3.3-V LVTTL       :         
 DRAM_DQ[7]                   : 31        : bidir  : 3.3-V LVTTL       :         : 2         : Y              
 BUS_D[3]                     : 32        : bidir  : 3.3-V LVTTL       :         : 2         : Y              
 BUF_DIR[1]                   : 33        : output : 3.3-V LVTTL       :         : 2         : Y              
-BUS_NINT                     : 34        : output : 3.3-V LVTTL       :         : 2         : Y              
+BUS_NINT                     : 34        : bidir  : 3.3-V LVTTL       :         : 2         : Y              
 VCCA1                        : 35        : power  :                   : 2.5V    :           :                
 GNDA1                        : 36        : gnd    :                   :         :           :                
 VCCD_PLL1                    : 37        : power  :                   : 1.2V    :           :                

@@ -6,6 +6,7 @@ use ieee.numeric_std.all;
 entity sync is port (
 	I_CLK		: in std_logic;
 	I_EN		: in std_logic;
+	I_INT_N		: in std_logic; -- ZX INT (active low), synchronized externally if needed
 	O_H		: out std_logic_vector(9 downto 0);
 	O_HCNT		: out std_logic_vector(9 downto 0);
 	O_VCNT		: out std_logic_vector(9 downto 0);
@@ -37,11 +38,24 @@ architecture rtl of sync is
 	signal blank			: std_logic;
 	signal int			: std_logic;
 	signal counter			: std_logic_vector(5 downto 0) := (others => '0');
+	signal int_n_s0			: std_logic := '1';
+	signal int_n_s1			: std_logic := '1';
+	signal int_n_d			: std_logic := '1';
+	signal int_sync_req		: std_logic := '0';
 begin
 	process (I_CLK)
 	begin
 		if I_CLK'event and I_CLK = '1' then
 			if I_EN = '1' then
+				-- synchronize ZX INT into pixel clock domain
+				int_n_s0 <= I_INT_N;
+				int_n_s1 <= int_n_s0;
+				int_n_d  <= int_n_s1;
+				-- detect falling edge of ZX INT (active low) and request frame restart
+				if (int_n_d = '1' and int_n_s1 = '0') then
+					int_sync_req <= '1';
+				end if;
+
 				if h = h_end_count then
 					h <= (others => '0');
 				else
@@ -50,16 +64,16 @@ begin
 
 				if h = h_end_count then
 					hcnt <= (others => '0');
-				else
-					hcnt <= hcnt + 1;
-				end if;
-
-				if h = h_end_count then
-					if vcnt = v_end_count then
+					if (int_sync_req = '1') then
+						vcnt <= (others => '0'); -- align frame start to ZX INT
+						int_sync_req <= '0';
+					elsif vcnt = v_end_count then
 						vcnt <= (others => '0');
 					else
 						vcnt <= vcnt + 1;
 					end if;
+				else
+					hcnt <= hcnt + 1;
 				end if;
 
 				if int = '1' then

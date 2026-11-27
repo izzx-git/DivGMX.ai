@@ -1,0 +1,207 @@
+ -- Copyright (C) 1991-2013 Altera Corporation
+ -- Your use of Altera Corporation's design tools, logic functions 
+ -- and other software and tools, and its AMPP partner logic 
+ -- functions, and any output files from any of the foregoing 
+ -- (including device programming or simulation files), and any 
+ -- associated documentation or information are expressly subject 
+ -- to the terms and conditions of the Altera Program License 
+ -- Subscription Agreement, Altera MegaCore Function License 
+ -- Agreement, or other applicable license agreement, including, 
+ -- without limitation, that your use is for the sole purpose of 
+ -- programming logic devices manufactured by Altera and sold by 
+ -- Altera or its authorized distributors.  Please refer to the 
+ -- applicable agreement for further details.
+ -- 
+ -- This is a Quartus II output file. It is for reporting purposes only, and is
+ -- not intended for use as a Quartus II input file. This file cannot be used
+ -- to make Quartus II pin assignments - for instructions on how to make pin
+ -- assignments, please see Quartus II help.
+ ---------------------------------------------------------------------------------
+
+
+
+ ---------------------------------------------------------------------------------
+ -- NC            : No Connect. This pin has no internal connection to the device.
+ -- DNU           : Do Not Use. This pin MUST NOT be connected.
+ -- VCCINT        : Dedicated power pin, which MUST be connected to VCC  (3.3V).
+ -- VCCIO         : Dedicated power pin, which MUST be connected to VCC
+ --                 of its bank.
+ -- GND           : Dedicated ground pin. Dedicated GND pins MUST be connected to GND.
+ --					It can also be used to report unused dedicated pins. The connection
+ --					on the board for unused dedicated pins depends on whether this will
+ --					be used in a future design. One example is device migration. When
+ --					using device migration, refer to the device pin-tables. If it is a
+ --					GND pin in the pin table or if it will not be used in a future design
+ --					for another purpose the it MUST be connected to GND. If it is an unused
+ --					dedicated pin, then it can be connected to a valid signal on the board
+ --					(low, high, or toggling) if that signal is required for a different
+ --					revision of the design.
+ -- GND+          : Unused input pin. It can also be used to report unused dual-purpose pins.
+ --					This pin should be connected to GND. It may also be connected  to a
+ --					valid signal  on the board  (low, high, or toggling)  if that signal
+ --					is required for a different revision of the design.
+ -- GND*          : Unused  I/O  pin. Connect each pin marked GND* directly to GND
+ --           	    or leave it unconnected.
+ -- RESERVED      : Unused I/O pin, which MUST be left unconnected.
+ -- RESERVED_INPUT    : Pin is tri-stated and should be connected to the board.
+ -- RESERVED_INPUT_WITH_WEAK_PULLUP    : Pin is tri-stated with internal weak pull-up resistor.
+ -- RESERVED_INPUT_WITH_BUS_HOLD       : Pin is tri-stated with bus-hold circuitry.
+ -- RESERVED_OUTPUT_DRIVEN_HIGH        : Pin is output driven high.
+ -- NON_MIGRATABLE: This pin cannot be migrated.
+ ---------------------------------------------------------------------------------
+
+
+
+ ---------------------------------------------------------------------------------
+ -- Pin directions (input, output or bidir) are based on device operating in user mode.
+ ---------------------------------------------------------------------------------
+
+Quartus II 64-Bit Version 13.0.1 Build 232 06/12/2013 Service Pack 1 SJ Web Edition
+CHIP  "zx"  ASSIGNED TO AN: EPM3256ATC144-10
+
+Pin Name/Usage               : Location  : Dir.   : I/O Standard      : Voltage : I/O Bank  : User Assignment
+-------------------------------------------------------------------------------------------------------------
+D_RAM[4]                     : 1         : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_RAM[1]                     : 2         : bidir  : 3.3-V LVTTL       :         :           : Y              
+GND                          : 3         : gnd    :                   :         :           :                
+TDI                          : 4         : input  : 3.3-V LVTTL       :         :           : N              
+D_RAM[5]                     : 5         : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_RAM[0]                     : 6         : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_RAM[6]                     : 7         : bidir  : 3.3-V LVTTL       :         :           : Y              
+A_RAM[0]                     : 8         : output : 3.3-V LVTTL       :         :           : Y              
+D_RAM[7]                     : 9         : bidir  : 3.3-V LVTTL       :         :           : Y              
+A_RAM[1]                     : 10        : output : 3.3-V LVTTL       :         :           : Y              
+RAMBNK[0]                    : 11        : output : 3.3-V LVTTL       :         :           : Y              
+RAMBNK[1]                    : 12        : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 13        : gnd    :                   :         :           :                
+A_RAM[2]                     : 14        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[10]                    : 15        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[3]                     : 16        : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 17        : gnd    :                   :         :           :                
+RAMOE                        : 18        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[4]                     : 19        : output : 3.3-V LVTTL       :         :           : Y              
+TMS                          : 20        : input  : 3.3-V LVTTL       :         :           : N              
+A_RAM[11]                    : 21        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[5]                     : 22        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[9]                     : 23        : output : 3.3-V LVTTL       :         :           : Y              
+VCCIO                        : 24        : power  :                   : 3.3V    :           :                
+A_RAM[6]                     : 25        : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 26        : gnd    :                   :         :           :                
+A_RAM[8]                     : 27        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[7]                     : 28        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[13]                    : 29        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[12]                    : 30        : output : 3.3-V LVTTL       :         :           : Y              
+RAMWE                        : 31        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[14]                    : 32        : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 33        : gnd    :                   :         :           :                
+A_RAM[18]                    : 34        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[16]                    : 35        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[15]                    : 36        : output : 3.3-V LVTTL       :         :           : Y              
+A_RAM[17]                    : 37        : output : 3.3-V LVTTL       :         :           : Y              
+CLK1_75                      : 38        : output : 3.3-V LVTTL       :         :           : Y              
+BDIR                         : 39        : output : 3.3-V LVTTL       :         :           : Y              
+BC1                          : 40        : output : 3.3-V LVTTL       :         :           : Y              
+CLKIN                        : 41        : input  : 3.3-V LVTTL       :         :           : Y              
+CPUCLK                       : 42        : output : 3.3-V LVTTL       :         :           : Y              
+CONF2                        : 43        : input  : 3.3-V LVTTL       :         :           : Y              
+CONF1                        : 44        : input  : 3.3-V LVTTL       :         :           : Y              
+S2X                          : 45        : input  : 3.3-V LVTTL       :         :           : Y              
+TURBO                        : 46        : input  : 3.3-V LVTTL       :         :           : Y              
+NMI_BUT                      : 47        : input  : 3.3-V LVTTL       :         :           : Y              
+EPROM                        : 48        : input  : 3.3-V LVTTL       :         :           : Y              
+DIVOE                        : 49        : output : 3.3-V LVTTL       :         :           : Y              
+VCCIO                        : 50        : power  :                   : 3.3V    :           :                
+VCCINT                       : 51        : power  :                   : 3.3V    :           :                
+GND                          : 52        : gnd    :                   :         :           :                
+DIVCS                        : 53        : output : 3.3-V LVTTL       :         :           : Y              
+DIVWE                        : 54        : output : 3.3-V LVTTL       :         :           : Y              
+ROMOE                        : 55        : output : 3.3-V LVTTL       :         :           : Y              
+A14_ROM                      : 56        : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 57        : gnd    :                   :         :           :                
+VCCINT                       : 58        : power  :                   : 3.3V    :           :                
+GND                          : 59        : gnd    :                   :         :           :                
+A17_ROM                      : 60        : output : 3.3-V LVTTL       :         :           : Y              
+IORQ                         : 61        : input  : 3.3-V LVTTL       :         :           : Y              
+RD                           : 62        : input  : 3.3-V LVTTL       :         :           : Y              
+MREQ                         : 63        : input  : 3.3-V LVTTL       :         :           : Y              
+GND                          : 64        : gnd    :                   :         :           :                
+WR                           : 65        : input  : 3.3-V LVTTL       :         :           : Y              
+CSROM                        : 66        : output : 3.3-V LVTTL       :         :           : Y              
+IORQ1                        : 67        : output : 3.3-V LVTTL       :         :           : Y              
+CSROMCE                      : 68        : input  : 3.3-V LVTTL       :         :           : Y              
+IORQGE2                      : 69        : input  : 3.3-V LVTTL       :         :           : Y              
+IORQGE1                      : 70        : input  : 3.3-V LVTTL       :         :           : Y              
+NMI                          : 71        : output : 3.3-V LVTTL       :         :           : Y              
+INT                          : 72        : output : 3.3-V LVTTL       :         :           : Y              
+VCCIO                        : 73        : power  :                   : 3.3V    :           :                
+RFSH                         : 74        : input  : 3.3-V LVTTL       :         :           : Y              
+M1                           : 75        : input  : 3.3-V LVTTL       :         :           : Y              
+VCCIO                        : 76        : power  :                   : 3.3V    :           :                
+GND                          : 77        : gnd    :                   :         :           :                
+RESET                        : 78        : input  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[1]                     : 79        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[0]                     : 80        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[7]                     : 81        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[2]                     : 82        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[6]                     : 83        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[5]                     : 84        : bidir  : 3.3-V LVTTL       :         :           : Y              
+GND                          : 85        : gnd    :                   :         :           :                
+D_CPU[3]                     : 86        : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_CPU[4]                     : 87        : bidir  : 3.3-V LVTTL       :         :           : Y              
+A[15]                        : 88        : input  : 3.3-V LVTTL       :         :           : Y              
+TCK                          : 89        : input  : 3.3-V LVTTL       :         :           : N              
+A[14]                        : 90        : input  : 3.3-V LVTTL       :         :           : Y              
+A[13]                        : 91        : input  : 3.3-V LVTTL       :         :           : Y              
+A[12]                        : 92        : input  : 3.3-V LVTTL       :         :           : Y              
+A[11]                        : 93        : input  : 3.3-V LVTTL       :         :           : Y              
+GND                          : 94        : gnd    :                   :         :           :                
+VCCIO                        : 95        : power  :                   : 3.3V    :           :                
+A[0]                         : 96        : input  : 3.3-V LVTTL       :         :           : Y              
+A[1]                         : 97        : input  : 3.3-V LVTTL       :         :           : Y              
+A[2]                         : 98        : input  : 3.3-V LVTTL       :         :           : Y              
+A[3]                         : 99        : input  : 3.3-V LVTTL       :         :           : Y              
+A[4]                         : 100       : input  : 3.3-V LVTTL       :         :           : Y              
+A[5]                         : 101       : input  : 3.3-V LVTTL       :         :           : Y              
+A[6]                         : 102       : input  : 3.3-V LVTTL       :         :           : Y              
+A[7]                         : 103       : input  : 3.3-V LVTTL       :         :           : Y              
+TDO                          : 104       : output : 3.3-V LVTTL       :         :           : N              
+GND                          : 105       : gnd    :                   :         :           :                
+A[8]                         : 106       : input  : 3.3-V LVTTL       :         :           : Y              
+A[9]                         : 107       : input  : 3.3-V LVTTL       :         :           : Y              
+A[10]                        : 108       : input  : 3.3-V LVTTL       :         :           : Y              
+RESERVED                     : 109       :        :                   :         :           :                
+RESERVED                     : 110       :        :                   :         :           :                
+A15_ROM                      : 111       : bidir  : 3.3-V LVTTL       :         :           : Y              
+RD_FE                        : 112       : output : 3.3-V LVTTL       :         :           : Y              
+PWRON                        : 113       : input  : 3.3-V LVTTL       :         :           : Y              
+GND                          : 114       : gnd    :                   :         :           :                
+VCCIO                        : 115       : power  :                   : 3.3V    :           :                
+RD_1F                        : 116       : output : 3.3-V LVTTL       :         :           : Y              
+RESERVED                     : 117       :        :                   :         :           :                
+AD3                          : 118       : input  : 3.3-V LVTTL       :         :           : Y              
+AD1                          : 119       : input  : 3.3-V LVTTL       :         :           : Y              
+AD2                          : 120       : input  : 3.3-V LVTTL       :         :           : Y              
+BRGI[1]                      : 121       : output : 3.3-V LVTTL       :         :           : Y              
+BRGI[2]                      : 122       : output : 3.3-V LVTTL       :         :           : Y              
+VCCINT                       : 123       : power  :                   : 3.3V    :           :                
+GND                          : 124       : gnd    :                   :         :           :                
+GND+                         : 125       :        :                   :         :           :                
+GND+                         : 126       :        :                   :         :           :                
+GND+                         : 127       :        :                   :         :           :                
+GND+                         : 128       :        :                   :         :           :                
+GND                          : 129       : gnd    :                   :         :           :                
+VCCINT                       : 130       : power  :                   : 3.3V    :           :                
+BRGI[0]                      : 131       : output : 3.3-V LVTTL       :         :           : Y              
+BRGI[3]                      : 132       : output : 3.3-V LVTTL       :         :           : Y              
+SYNC                         : 133       : output : 3.3-V LVTTL       :         :           : Y              
+CLK7                         : 134       : output : 3.3-V LVTTL       :         :           : Y              
+GND                          : 135       : gnd    :                   :         :           :                
+BEEPER                       : 136       : output : 3.3-V LVTTL       :         :           : Y              
+SD_MISO                      : 137       : input  : 3.3-V LVTTL       :         :           : Y              
+SD_CLK                       : 138       : output : 3.3-V LVTTL       :         :           : Y              
+SD_MOSI                      : 139       : output : 3.3-V LVTTL       :         :           : Y              
+SD_CS                        : 140       : output : 3.3-V LVTTL       :         :           : Y              
+TAPE_OUT                     : 141       : output : 3.3-V LVTTL       :         :           : Y              
+D_RAM[3]                     : 142       : bidir  : 3.3-V LVTTL       :         :           : Y              
+D_RAM[2]                     : 143       : bidir  : 3.3-V LVTTL       :         :           : Y              
+VCCIO                        : 144       : power  :                   : 3.3V    :           :                

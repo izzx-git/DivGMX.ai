@@ -44,6 +44,7 @@ set_location_assignment PIN_128 -to TMDS[2]
 set_location_assignment PIN_113 -to TMDS[1]
 set_location_assignment PIN_112 -to TMDS[0]
 set_location_assignment PIN_91 -to BUF_NRESET
+set_location_assignment PIN_24 -to BUF_NINT
 set_location_assignment PIN_124 -to BUS_A[15]
 set_location_assignment PIN_121 -to BUS_A[14]
 set_location_assignment PIN_125 -to BUS_A[13]
@@ -133,3 +134,13 @@ set_global_assignment -name QIP_FILE ../rtl/pll/ep4/altpll0.qip
 
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_instance_assignment -name IO_MAXIMUM_TOGGLE_RATE "0 MHz" -to DCLK
+set_global_assignment -name SDC_FILE divgmx_ep4ce10e22c8n.sdc
+
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR OFF -to BUS_NROMOE
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR OFF -to BUS_NIORQGE
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR OFF -to BUF_DIR[0]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR OFF -to BUF_DIR[1]
+
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to BUS_NWAIT
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to BUS_NBUSRQ
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to BUS_NINT

@@ -1,5 +1,5 @@
 Flow report for divgmx_ep4ce10e22c8n
-Fri Nov 20 15:37:03 2026
+Fri Nov 27 15:47:33 2026
 Quartus II 64-Bit Version 13.0.1 Build 232 06/12/2013 Service Pack 1 SJ Web Edition
 
 
@@ -40,20 +40,20 @@ applicable agreement for further details.
 +--------------------------------------------------------------------------------------+
 ; Flow Summary                                                                         ;
 +------------------------------------+-------------------------------------------------+
-; Flow Status                        ; Successful - Fri Nov 20 15:36:51 2026           ;
+; Flow Status                        ; Successful - Fri Nov 27 15:47:24 2026           ;
 ; Quartus II 64-Bit Version          ; 13.0.1 Build 232 06/12/2013 SP 1 SJ Web Edition ;
 ; Revision Name                      ; divgmx_ep4ce10e22c8n                            ;
 ; Top-level Entity Name              ; zx_videocard                                    ;
 ; Family                             ; Cyclone IV E                                    ;
 ; Device                             ; EP4CE10E22C8                                    ;
 ; Timing Models                      ; Final                                           ;
-; Total logic elements               ; 1,764 / 10,320 ( 17 % )                         ;
-;     Total combinational functions  ; 1,597 / 10,320 ( 15 % )                         ;
-;     Dedicated logic registers      ; 730 / 10,320 ( 7 % )                            ;
-; Total registers                    ; 746                                             ;
-; Total pins                         ; 87 / 92 ( 95 % )                                ;
+; Total logic elements               ; 1,208 / 10,320 ( 12 % )                         ;
+;     Total combinational functions  ; 1,036 / 10,320 ( 10 % )                         ;
+;     Dedicated logic registers      ; 666 / 10,320 ( 6 % )                            ;
+; Total registers                    ; 682                                             ;
+; Total pins                         ; 88 / 92 ( 96 % )                                ;
 ; Total virtual pins                 ; 0                                               ;
-; Total memory bits                  ; 131,243 / 423,936 ( 31 % )                      ;
+; Total memory bits                  ; 131,252 / 423,936 ( 31 % )                      ;
 ; Embedded Multiplier 9-bit elements ; 0 / 46 ( 0 % )                                  ;
 ; Total PLLs                         ; 1 / 2 ( 50 % )                                  ;
 +------------------------------------+-------------------------------------------------+
@@ -64,7 +64,7 @@ applicable agreement for further details.
 +-------------------+----------------------+
 ; Option            ; Setting              ;
 +-------------------+----------------------+
-; Start date & time ; 11/20/2026 15:35:45  ;
+; Start date & time ; 11/27/2026 15:46:31  ;
 ; Main task         ; Compilation          ;
 ; Revision Name     ; divgmx_ep4ce10e22c8n ;
 +-------------------+----------------------+
@@ -75,7 +75,7 @@ applicable agreement for further details.
 +-------------------------------------+---------------------------------------+----------------------+--------------+------------+
 ; Assignment Name                     ; Value                                 ; Default Value        ; Entity Name  ; Section Id ;
 +-------------------------------------+---------------------------------------+----------------------+--------------+------------+
-; COMPILER_SIGNATURE_ID               ; 110162958948835.179517814414668       ; --                   ; --           ; --         ;
+; COMPILER_SIGNATURE_ID               ; 110162958948835.179578359112528       ; --                   ; --           ; --         ;
 ; IP_TOOL_NAME                        ; ALTPLL                                ; --                   ; --           ; --         ;
 ; IP_TOOL_VERSION                     ; 13.0                                  ; --                   ; --           ; --         ;
 ; MAX_CORE_JUNCTION_TEMP              ; 85                                    ; --                   ; --           ; --         ;
@@ -100,11 +100,11 @@ applicable agreement for further details.
 +---------------------------+--------------+-------------------------+---------------------+------------------------------------+
 ; Module Name               ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
 +---------------------------+--------------+-------------------------+---------------------+------------------------------------+
-; Analysis & Synthesis      ; 00:00:24     ; 1.0                     ; 4664 MB             ; 00:00:23                           ;
-; Fitter                    ; 00:00:36     ; 1.0                     ; 4911 MB             ; 00:00:34                           ;
-; Assembler                 ; 00:00:02     ; 1.0                     ; 4541 MB             ; 00:00:02                           ;
-; TimeQuest Timing Analyzer ; 00:00:11     ; 1.0                     ; 4628 MB             ; 00:00:11                           ;
-; Total                     ; 00:01:13     ; --                      ; --                  ; 00:01:10                           ;
+; Analysis & Synthesis      ; 00:00:22     ; 1.0                     ; 4649 MB             ; 00:00:20                           ;
+; Fitter                    ; 00:00:24     ; 1.0                     ; 4910 MB             ; 00:00:21                           ;
+; Assembler                 ; 00:00:03     ; 1.0                     ; 4554 MB             ; 00:00:03                           ;
+; TimeQuest Timing Analyzer ; 00:00:07     ; 1.0                     ; 4625 MB             ; 00:00:07                           ;
+; Total                     ; 00:00:56     ; --                      ; --                  ; 00:00:51                           ;
 +---------------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 

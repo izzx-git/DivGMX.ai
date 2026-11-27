@@ -44,11 +44,8 @@ reg [7:0] bchHdr;
 reg [7:0] bchCode [3:0];
 reg [4:0] dataOffset;
 reg tercData;
-reg [25:0] audioRAvgSum;
-reg [25:0] audioLAvgSum;
 reg [15:0] audioRAvg;
 reg [15:0] audioLAvg;
-reg [10:0] audioAvgCnt;
 reg [15:0] counterX;
 reg firstHSyncChange;
 reg oddLine;
@@ -90,9 +87,6 @@ begin
 	allowGeneration = 0;
 	audioRAvg = 0;
 	audioLAvg = 0;
-	audioRAvgSum = 0;
-	audioLAvgSum = 0;
-	audioAvgCnt = 1;
 end
 
 function [7:0] ECCcode;	// Cycles the error code generator
@@ -193,11 +187,9 @@ endtask
 
 task AproximateAudio;
 begin
-	audioLAvgSum <= audioLAvgSum + i_audioL;
-	audioRAvgSum <= audioRAvgSum + i_audioR;
-	audioLAvg <= audioLAvgSum/audioAvgCnt;
-	audioRAvg <= audioRAvgSum/audioAvgCnt;
-	audioAvgCnt <= audioAvgCnt + 1;
+	// Audio is silent in this design; avoid expensive divider datapath.
+	audioLAvg <= i_audioL;
+	audioRAvg <= i_audioR;
 end
 endtask
 
@@ -218,9 +210,8 @@ begin
 			else
 				channelStatusIdx<=0;
 			samplesHead<=samplesHead+2'd1;
-			audioLAvgSum <= 0;
-			audioRAvgSum <= 0;
-			audioAvgCnt <= 1;
+			audioLAvg <= 0;
+			audioRAvg <= 0;
 		end else begin
 			audioTimer<=audioTimer+`AUDIO_TIMER_ADDITION;
 			AproximateAudio();

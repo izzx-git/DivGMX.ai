@@ -11,6 +11,7 @@ port (
 	TMDS		: out std_logic_vector(7 downto 0);
 	-- ZXBUS
 	BUF_NRESET	: in std_logic;
+	BUF_NINT	: in std_logic;
 	BUF_DIR		: out std_logic_vector(1 downto 0);
 	BUS_D		: inout std_logic_vector(7 downto 0);
 	BUS_A		: inout std_logic_vector(15 downto 0);
@@ -20,7 +21,7 @@ port (
 	BUS_NWR		: inout std_logic;
 	BUS_NM1		: inout std_logic;
 	BUS_NRFSH	: inout std_logic;
-	BUS_NINT	: out std_logic;
+	BUS_NINT	: inout std_logic;
 	BUS_NWAIT	: out std_logic;
 	BUS_NBUSRQ	: out std_logic;
 	BUS_NROMOE	: out std_logic;
@@ -50,10 +51,60 @@ end zx_videocard;
 
 architecture rtl of zx_videocard is
 
+signal clk_bus		: std_logic;
 signal clk_vga		: std_logic;
 signal clk_tmds		: std_logic;
-signal clk_bus		: std_logic;
 
+-- ZXBUS synchronizers (clk_bus domain)
+signal a_s0, a_s1	: std_logic_vector(15 downto 0) := (others => '0');
+signal d_s0, d_s1	: std_logic_vector(7 downto 0) := (others => '0');
+signal mreq_s0, mreq_s1	: std_logic := '1';
+signal iorq_s0, iorq_s1	: std_logic := '1';
+signal wr_s0, wr_s1	: std_logic := '1';
+signal rd_s0, rd_s1	: std_logic := '1';
+signal int_s0, int_s1	: std_logic := '1';
+
+-- 3-sample stable-low strobe for bus writes
+signal wr_mreq_s	: std_logic_vector(2 downto 0) := (others => '1');
+signal wr_iorq_s	: std_logic_vector(2 downto 0) := (others => '1');
+signal mem_wr_stb	: std_logic := '0';
+signal io_wr_stb	: std_logic := '0';
+signal mem_wr_fired	: std_logic := '0';
+signal io_wr_fired	: std_logic := '0';
+
+-- Latched ZX ports/state
+signal port_7ffd	: std_logic_vector(7 downto 0) := (others => '0');
+signal port_fe		: std_logic_vector(7 downto 0) := (others => '0');
+signal lock_7ffd	: std_logic := '0';
+
+-- VRAM write (port A, clk_bus)
+signal vram_wa		: std_logic_vector(13 downto 0) := (others => '0');
+signal vram_wd		: std_logic_vector(7 downto 0) := (others => '0');
+signal vram_we		: std_logic := '0';
+
+-- VRAM read (port B, clk_vga)
+signal vram_ra		: std_logic_vector(13 downto 0) := (others => '0');
+signal vram_rd		: std_logic_vector(7 downto 0);
+
+-- Debug capture status
+signal dbg_mem_wr	: std_logic := '0';
+signal dbg_io_wr	: std_logic := '0';
+signal dbg_7ffd_wr	: std_logic := '0';
+signal dbg_fe_wr	: std_logic := '0';
+signal dbg_scr_wr	: std_logic := '0';
+signal dbg_any_wr	: std_logic := '0';
+signal dbg_cnt		: std_logic_vector(23 downto 0) := (others => '0');
+signal dbg_mem_wr_v	: std_logic := '0';
+signal dbg_io_wr_v	: std_logic := '0';
+signal dbg_7ffd_wr_v	: std_logic := '0';
+signal dbg_fe_wr_v	: std_logic := '0';
+signal dbg_scr_wr_v	: std_logic := '0';
+signal dbg_any_wr_v	: std_logic := '0';
+signal dbg_cnt_v	: std_logic_vector(23 downto 0) := (others => '0');
+signal dbg_sync0	: std_logic := '0';
+signal dbg_sync1	: std_logic := '0';
+
+-- Video signals
 signal sync_hsync	: std_logic;
 signal sync_vsync	: std_logic;
 signal sync_blank	: std_logic;
@@ -61,43 +112,12 @@ signal sync_h		: std_logic_vector(9 downto 0);
 signal sync_hcnt	: std_logic_vector(9 downto 0);
 signal sync_vcnt	: std_logic_vector(9 downto 0);
 signal sync_flash	: std_logic;
-
 signal vga_r		: std_logic_vector(7 downto 0);
 signal vga_g		: std_logic_vector(7 downto 0);
 signal vga_b		: std_logic_vector(7 downto 0);
-signal vga_di		: std_logic_vector(7 downto 0);
-signal vga_addr		: std_logic_vector(12 downto 0);
-
--- ZX bus synchronized
-signal reg_mreq_n_i	: std_logic;
-signal reg_iorq_n_i	: std_logic;
-signal reg_rd_n_i	: std_logic;
-signal reg_wr_n_i	: std_logic;
-signal reg_a_i		: std_logic_vector(15 downto 0);
-signal reg_d_i		: std_logic_vector(7 downto 0);
-signal reg_reset_n_i	: std_logic;
-signal reg_m1_n_i	: std_logic;
-signal reg_rfsh_n_i	: std_logic;
-signal mreq_n_i		: std_logic;
-signal iorq_n_i		: std_logic;
-signal rd_n_i		: std_logic;
-signal wr_n_i		: std_logic;
-signal a_i		: std_logic_vector(15 downto 0);
-signal d_i		: std_logic_vector(7 downto 0);
-signal reset_n_i	: std_logic;
-signal m1_n_i		: std_logic;
-signal rfsh_n_i		: std_logic;
-
--- video capture / paging
-signal port_7ffd_reg	: std_logic_vector(7 downto 0) := "00010000";
-signal port_xxfe_reg	: std_logic_vector(7 downto 0) := (others => '0');
-signal ram_page_4000	: std_logic_vector(2 downto 0);
-signal ram_page_c000	: std_logic_vector(2 downto 0);
-signal capture_page	: std_logic_vector(2 downto 0);
-signal in_screen_range	: std_logic;
-signal vram_we		: std_logic;
-signal vram_bank_wr	: std_logic;
-signal vram_bank_rd	: std_logic;
+signal zx_r		: std_logic_vector(7 downto 0);
+signal zx_g		: std_logic_vector(7 downto 0);
+signal zx_b		: std_logic_vector(7 downto 0);
 
 -- audio (silent)
 signal audio_l		: std_logic_vector(15 downto 0) := (others => '0');
@@ -105,7 +125,9 @@ signal audio_r		: std_logic_vector(15 downto 0) := (others => '0');
 
 begin
 
--- PLL: 50MHz -> 27MHz (pixel), 135MHz (TMDS), 84MHz (bus), 28MHz (aux)
+clk_bus <= CLK_50MHZ;
+
+-- PLL: 50MHz -> 27MHz (pixel), 135MHz (TMDS)
 U1: entity work.altpll0
 port map (
 	areset		=> '0',
@@ -113,7 +135,7 @@ port map (
 	inclk0		=> CLK_50MHZ,
 	c0		=> clk_vga,
 	c1		=> clk_tmds,
-	c2		=> clk_bus,
+	c2		=> open,
 	c3		=> open);
 
 -- HDMI encoder: 720x576@50, 27MHz pixel clock, 48kHz audio
@@ -140,6 +162,7 @@ U3: entity work.sync
 port map (
 	I_CLK		=> clk_vga,
 	I_EN		=> '1',
+	I_INT_N		=> '1', -- temporary: free-run sync for debug
 	O_H		=> sync_h,
 	O_HCNT		=> sync_hcnt,
 	O_VCNT		=> sync_vcnt,
@@ -149,108 +172,175 @@ port map (
 	O_HSYNC		=> sync_hsync,
 	O_VSYNC		=> sync_vsync);
 
-U4: entity work.vga_zx
+-- Dual-port VRAM: 2 screens * 8KB = 16KB (14-bit address)
+U4: entity work.vram
+port map (
+	address_a	=> vram_wa,
+	address_b	=> vram_ra,
+	clock_a		=> clk_bus,
+	clock_b		=> clk_vga,
+	data_a		=> vram_wd,
+	data_b		=> (others => '0'),
+	wren_a		=> vram_we,
+	wren_b		=> '0',
+	q_a		=> open,
+	q_b		=> vram_rd);
+
+-- Debug: transfer capture flags to VGA domain
+process (clk_vga)
+begin
+	if rising_edge(clk_vga) then
+		dbg_sync0 <= dbg_any_wr;
+		dbg_sync1 <= dbg_sync0;
+		dbg_mem_wr_v <= dbg_mem_wr;
+		dbg_io_wr_v <= dbg_io_wr;
+		dbg_7ffd_wr_v <= dbg_7ffd_wr;
+		dbg_fe_wr_v <= dbg_fe_wr;
+		dbg_scr_wr_v <= dbg_scr_wr;
+		dbg_any_wr_v <= dbg_any_wr;
+		dbg_cnt_v <= dbg_cnt;
+	end if;
+end process;
+
+-- ZX video renderer
+U5: entity work.vga_zx
 port map (
 	I_CLK		=> clk_vga,
 	I_CLKEN		=> '1',
-	I_DATA		=> vga_di,
-	I_BORDER	=> port_xxfe_reg(2 downto 0),
+	I_DATA		=> vram_rd,
+	I_BORDER	=> port_fe(2 downto 0),
 	I_HCNT		=> sync_hcnt,
 	I_VCNT		=> sync_vcnt,
 	I_BLANK		=> sync_blank,
 	I_FLASH		=> sync_flash,
-	O_ADDR		=> vga_addr,
+	O_ADDR		=> vram_ra(12 downto 0),
 	O_PAPER		=> open,
-	O_RED		=> vga_r,
-	O_GREEN		=> vga_g,
-	O_BLUE		=> vga_b);
+	O_RED		=> zx_r,
+	O_GREEN		=> zx_g,
+	O_BLUE		=> zx_b);
 
--- Dual-port framebuffer: 2 screens x 8KB bitmap+attr = 16KB
-U5: entity work.vram
-port map (
-	address_a	=> vram_bank_wr & a_i(12 downto 0),
-	address_b	=> vram_bank_rd & vga_addr,
-	clock_a		=> clk_bus,
-	clock_b		=> clk_vga,
-	data_a	 	=> d_i,
-	data_b	 	=> (others => '0'),
-	wren_a	 	=> vram_we,
-	wren_b	 	=> '0',
-	q_a	 	=> open,
-	q_b	 	=> vga_di);
+-- Temporary debug overlay: top rows show capture status
+process (sync_hcnt, sync_vcnt, sync_blank, zx_r, zx_g, zx_b, dbg_any_wr_v, dbg_scr_wr_v, dbg_fe_wr_v, dbg_7ffd_wr_v, dbg_cnt_v)
+	variable hx, vy : integer;
+begin
+	hx := to_integer(unsigned(sync_hcnt));
+	vy := to_integer(unsigned(sync_vcnt));
+	vga_r <= zx_r; vga_g <= zx_g; vga_b <= zx_b;
+	if sync_blank = '0' and vy < 32 then
+		vga_r <= (others => '0'); vga_g <= (others => '0'); vga_b <= (others => '0');
+		if vy < 8 and hx < 64 then
+			if dbg_any_wr_v = '1' then vga_g <= x"FF"; else vga_r <= x"FF"; end if;
+		elsif vy < 8 and hx >= 64 and hx < 128 then
+			if dbg_scr_wr_v = '1' then vga_g <= x"FF"; vga_b <= x"FF"; else vga_r <= x"40"; end if;
+		elsif vy < 8 and hx >= 128 and hx < 192 then
+			if dbg_fe_wr_v = '1' then vga_r <= x"FF"; vga_g <= x"FF"; else vga_r <= x"40"; end if;
+		elsif vy < 8 and hx >= 192 and hx < 256 then
+			if dbg_7ffd_wr_v = '1' then vga_r <= x"FF"; vga_b <= x"FF"; else vga_r <= x"40"; end if;
+		elsif vy >= 16 and vy < 24 and hx < 256 then
+			if dbg_cnt_v(23 - (hx/16)) = '1' then vga_r <= x"FF"; vga_g <= x"FF"; vga_b <= x"FF"; end if;
+		end if;
+	end if;
+end process;
 
--- Synchronize ZX bus signals into clk_bus domain
+vram_ra(13) <= port_7ffd(3); -- screen page bit: 0=page5, 1=page7
+
+-- Synchronize ZXBUS into clk_bus domain
 process (clk_bus)
 begin
-	if clk_bus'event and clk_bus = '1' then
-		reg_mreq_n_i	<= BUS_NMREQ;
-		reg_iorq_n_i	<= BUS_NIORQ;
-		reg_rd_n_i	<= BUS_NRD;
-		reg_wr_n_i	<= BUS_NWR;
-		reg_a_i		<= BUS_A;
-		reg_d_i		<= BUS_D;
-		reg_reset_n_i	<= BUF_NRESET;
-		reg_m1_n_i	<= BUS_NM1;
-		reg_rfsh_n_i	<= BUS_NRFSH;
-
-		mreq_n_i	<= reg_mreq_n_i;
-		iorq_n_i	<= reg_iorq_n_i;
-		rd_n_i		<= reg_rd_n_i;
-		wr_n_i		<= reg_wr_n_i;
-		a_i		<= reg_a_i;
-		d_i		<= reg_d_i;
-		reset_n_i	<= reg_reset_n_i;
-		m1_n_i		<= reg_m1_n_i;
-		rfsh_n_i	<= reg_rfsh_n_i;
+	if rising_edge(clk_bus) then
+		a_s0 <= BUS_A;      a_s1 <= a_s0;
+		d_s0 <= BUS_D;      d_s1 <= d_s0;
+		mreq_s0 <= BUS_NMREQ; mreq_s1 <= mreq_s0;
+		iorq_s0 <= BUS_NIORQ; iorq_s1 <= iorq_s0;
+		wr_s0 <= BUS_NWR;     wr_s1 <= wr_s0;
+		rd_s0 <= BUS_NRD;     rd_s1 <= rd_s0;
+		int_s0 <= BUS_NINT;   int_s1 <= int_s0;
 	end if;
 end process;
 
--- Latch ports: 7FFD (paging, screen select bit 3) and FE (border)
-process (clk_bus, reset_n_i)
+-- Capture ZX bus writes
+process (clk_bus)
+	variable mem_active_v : std_logic;
+	variable io_active_v  : std_logic;
+	variable mem_stb_v    : std_logic;
+	variable io_stb_v     : std_logic;
+	variable page_sel_v   : std_logic;
+	variable is_screen_v  : std_logic;
 begin
-	if reset_n_i = '0' then
-		port_7ffd_reg <= "00010000";
-		port_xxfe_reg <= (others => '0');
-	elsif clk_bus'event and clk_bus = '1' then
-		-- 128K paging port decode (common): A15=0, A1=0, /IORQ=0, /WR=0
-		if (iorq_n_i = '0' and wr_n_i = '0' and a_i(15) = '0' and a_i(1) = '0' and port_7ffd_reg(5) = '0') then
-			port_7ffd_reg <= d_i;
+	if rising_edge(clk_bus) then
+		mem_active_v := (not wr_s1) and (not mreq_s1);
+		io_active_v  := (not wr_s1) and (not iorq_s1) and mreq_s1; -- IORQ write, avoid contention with MREQ
+
+		-- shift registers of active-low signals (1=inactive)
+		wr_mreq_s <= wr_mreq_s(1 downto 0) & (wr_s1 or mreq_s1);
+		wr_iorq_s <= wr_iorq_s(1 downto 0) & (wr_s1 or iorq_s1 or (not mreq_s1));
+
+		mem_stb_v := '0';
+		io_stb_v  := '0';
+		-- strobe once per write cycle: 3 stable active samples, fire once
+		if (mem_active_v = '1' and wr_mreq_s = "100" and mem_wr_fired = '0') then
+			mem_stb_v := '1';
+			mem_wr_fired <= '1';
+		elsif (mem_active_v = '0') then
+			mem_wr_fired <= '0';
 		end if;
-		-- ULA port (border, etc.): A0=0
-		if (iorq_n_i = '0' and wr_n_i = '0' and a_i(0) = '0') then
-			port_xxfe_reg <= d_i;
+		if (io_active_v = '1' and wr_iorq_s = "100" and io_wr_fired = '0') then
+			io_stb_v := '1';
+			io_wr_fired <= '1';
+		elsif (io_active_v = '0') then
+			io_wr_fired <= '0';
+		end if;
+
+		mem_wr_stb <= mem_stb_v;
+		io_wr_stb  <= io_stb_v;
+		vram_we    <= '0';
+		if mem_stb_v = '1' then dbg_mem_wr <= '1'; end if;
+		if io_stb_v = '1' then dbg_io_wr <= '1'; end if;
+		if mem_stb_v = '1' or io_stb_v = '1' then dbg_any_wr <= '1'; dbg_cnt <= dbg_cnt + 1; end if;
+
+		-- #7FFD: standard decode A15=0, A1=0 (0x7FFD/0xFFFD etc.), not locked
+		if (io_stb_v = '1' and a_s1(15) = '0' and a_s1(1) = '0' and lock_7ffd = '0') then
+			port_7ffd <= d_s1;
+			lock_7ffd <= d_s1(5);
+			dbg_7ffd_wr <= '1';
+		end if;
+
+		-- #FE: A0 = 0 (ULA port), ignore upper address bits for robustness
+		if (io_stb_v = '1' and a_s1(0) = '0') then
+			port_fe <= d_s1;
+			dbg_fe_wr <= '1';
+		end if;
+
+		-- Capture screen memory writes to pages 5/7 in 0x4000-0x7FFF or 0xC000-0xFFFF windows
+		if (mem_stb_v = '1') then
+			page_sel_v := '0';
+			is_screen_v := '0';
+
+			if (a_s1(15 downto 14) = "01") then
+				-- 0x4000-0x7FFF: page 5 normally
+				page_sel_v := '0';
+				is_screen_v := '1';
+			elsif (a_s1(15 downto 14) = "11") then
+				-- 0xC000-0xFFFF: RAM page selected by port 7FFD bits 2..0
+				if (port_7ffd(2 downto 0) = "101") then
+					page_sel_v := '0'; is_screen_v := '1';
+				elsif (port_7ffd(2 downto 0) = "111") then
+					page_sel_v := '1'; is_screen_v := '1';
+				end if;
+			end if;
+
+			-- only bitmap/attrs area 0x0000..0x1AFF (6912 bytes)
+			if (is_screen_v = '1' and unsigned(a_s1(12 downto 0)) < 6912) then
+				vram_we <= '1';
+				vram_wa <= page_sel_v & a_s1(12 downto 0);
+				vram_wd <= d_s1;
+				dbg_scr_wr <= '1';
+			end if;
 		end if;
 	end if;
 end process;
 
--- Determine which RAM page is visible in each window
-ram_page_4000 <= "101"; -- page 5 fixed at 4000-7FFF
-ram_page_c000 <= port_7ffd_reg(2 downto 0);
-
--- Capture writes to bitmap+attribute area (0x0000-0x1AFF within a 16K page)
-in_screen_range <= '1' when (a_i(13) = '0' and (a_i(12 downto 8) <= "11010")) else '0';
-
-process (a_i, ram_page_4000, ram_page_c000)
-begin
-	if a_i(15 downto 14) = "01" then
-		capture_page <= ram_page_4000;
-	elsif a_i(15 downto 14) = "11" then
-		capture_page <= ram_page_c000;
-	else
-		capture_page <= (others => '1'); -- no RAM page
-	end if;
-end process;
-
--- Snoop writes to pages 5 and 7 (wherever mapped to 4000 or C000)
-vram_we <= '1' when (mreq_n_i = '0' and wr_n_i = '0' and in_screen_range = '1' and
-	(capture_page = "101" or capture_page = "111")) else '0';
-
--- Store page 5 into bank 0, page 7 into bank 1
-vram_bank_wr <= '1' when capture_page = "111" else '0';
--- Display selected screen (7FFD bit 3: 0=page 5, 1=page 7)
-vram_bank_rd <= port_7ffd_reg(3);
-
--- Passive on ZX bus (monitor only)
+-- Passive on ZX bus - never drive data/address/control as master
 BUS_D		<= (others => 'Z');
 BUS_A		<= (others => 'Z');
 BUS_NMREQ	<= 'Z';
@@ -259,12 +349,12 @@ BUS_NRD		<= 'Z';
 BUS_NWR		<= 'Z';
 BUS_NM1		<= 'Z';
 BUS_NRFSH	<= 'Z';
-BUS_NINT	<= '1';
+BUS_NINT	<= '1'; -- normal state, pulled up on board after buffer
 BUS_NWAIT	<= '1';
 BUS_NBUSRQ	<= '1';
-BUS_NROMOE	<= '1';
-BUS_NIORQGE	<= '1';
-BUF_DIR		<= "10"; -- keep bus buffers in passive/input direction (BUF_DIR(0)='0', BUF_DIR(1)='1' as in basic idle)
+BUS_NROMOE	<= '0'; -- do not block ROM
+BUS_NIORQGE	<= '0'; -- do not block IORQGE
+BUF_DIR		<= "00"; -- both directions toward FPGA for passive sniffing
 
 -- Tie off unused peripherals
 NCSO		<= '1';
