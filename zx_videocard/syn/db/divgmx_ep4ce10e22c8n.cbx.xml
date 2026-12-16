@@ -1,9 +1,21 @@
 <?xml version="1.0" ?>
 <LOG_ROOT>
 	<PROJECT NAME="divgmx_ep4ce10e22c8n">
-		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|altpll0:U1|altpll:altpll_component" CBX_FILE_NAME="altpll_8sv2.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|layer2:U5|altsyncram:wf_mem_rtl_0" CBX_FILE_NAME="altsyncram_1tn1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|layer2:U5|lpm_divide:Mod0" CBX_FILE_NAME="lpm_divide_ccm.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|tilemap:U7|altsyncram:pat_ram_rtl_0" CBX_FILE_NAME="altsyncram_5mm1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|altpll0:U1|altpll:altpll_component" CBX_FILE_NAME="altpll_7pv2.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|altpll640:U1B|altpll:altpll_component" CBX_FILE_NAME="altpll_sbt2.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|fb640:U4|line_ram:U_LB|altsyncram:mem_rtl_0" CBX_FILE_NAME="altsyncram_fsi1.tdf"/>
 		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component" CBX_FILE_NAME="ddio_out_0aj.tdf"/>
-		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|hdmi:U2|altshift_taps:q_pipe_rtl_0" CBX_FILE_NAME="shift_taps_m7m.tdf"/>
-		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|vram:U4|altsyncram:altsyncram_component" CBX_FILE_NAME="altsyncram_3ld2.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|sprites:U6|altsyncram:pat_ram_rtl_0" CBX_FILE_NAME="altsyncram_8qm1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|tilemap:U7|altsyncram:map_ram_rtl_0" CBX_FILE_NAME="altsyncram_0mm1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|altsyncram:pal_ram_rtl_0" CBX_FILE_NAME="altsyncram_q0p1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|fb640:U4|vram:U_MIRROR|altsyncram:altsyncram_component" CBX_FILE_NAME="altsyncram_rkd2.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|tilemap:U7|altsyncram:pal16[0][7]__1" CBX_FILE_NAME="altsyncram_t8i1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|tilemap:U7|line_ram:U_LB|altsyncram:mem_rtl_0" CBX_FILE_NAME="altsyncram_fsi1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|fb640:U4|lpm_divide:Mod1" CBX_FILE_NAME="lpm_divide_s9m.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|layer2:U5|line_ram:U_LB|altsyncram:mem_rtl_0" CBX_FILE_NAME="altsyncram_fsi1.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|zx_videocard|sprites:U6|line_ram:U_LB|altsyncram:mem_rtl_0" CBX_FILE_NAME="altsyncram_fsi1.tdf"/>
 	</PROJECT>
 </LOG_ROOT>

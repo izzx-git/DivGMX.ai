@@ -123,7 +123,7 @@ BEGIN
 	altpll_component : altpll
 	GENERIC MAP (
 		bandwidth_type => "AUTO",
-		-- 50 MHz input -> c0 27 MHz (pixel), c1 135 MHz (TMDS), c2 27 MHz (bus)
+		-- 50 MHz input -> c0 27 MHz (pixel), c1 135 MHz (TMDS), c2 112.5 MHz (bus capture)
 		clk0_divide_by => 50,
 		clk0_duty_cycle => 50,
 		clk0_multiply_by => 27,
@@ -132,9 +132,9 @@ BEGIN
 		clk1_duty_cycle => 50,
 		clk1_multiply_by => 27,
 		clk1_phase_shift => "0",
-		clk2_divide_by => 50,
+		clk2_divide_by => 4,
 		clk2_duty_cycle => 50,
-		clk2_multiply_by => 27,
+		clk2_multiply_by => 9,
 		clk2_phase_shift => "0",
 		clk3_divide_by => 50,
 		clk3_duty_cycle => 50,

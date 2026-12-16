@@ -1,16 +1,16 @@
-Fitter Status : Successful - Fri Nov 27 15:47:18 2026
+Fitter Status : Successful - Wed Dec 16 14:21:53 2026
 Quartus II 64-Bit Version : 13.0.1 Build 232 06/12/2013 SP 1 SJ Web Edition
 Revision Name : divgmx_ep4ce10e22c8n
 Top-level Entity Name : zx_videocard
 Family : Cyclone IV E
 Device : EP4CE10E22C8
 Timing Models : Final
-Total logic elements : 1,208 / 10,320 ( 12 % )
-    Total combinational functions : 1,036 / 10,320 ( 10 % )
-    Dedicated logic registers : 666 / 10,320 ( 6 % )
-Total registers : 682
+Total logic elements : 8,627 / 10,320 ( 84 % )
+    Total combinational functions : 7,433 / 10,320 ( 72 % )
+    Dedicated logic registers : 5,965 / 10,320 ( 58 % )
+Total registers : 5981
 Total pins : 88 / 92 ( 96 % )
 Total virtual pins : 0
-Total memory bits : 131,252 / 423,936 ( 31 % )
+Total memory bits : 313,152 / 423,936 ( 74 % )
 Embedded Multiplier 9-bit elements : 0 / 46 ( 0 % )
-Total PLLs : 1 / 2 ( 50 % )
+Total PLLs : 2 / 2 ( 100 % )

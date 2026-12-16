@@ -1,0 +1,802 @@
+----------------
+; Command Info ;
+----------------
+Report Timing: Found 10 setup paths (0 violated).  Worst case slack is 2.241 
+
+Tcl Command:
+    report_timing -setup -file setup_paths.txt -nworst 10 -npaths 10
+
+Options:
+    -setup 
+    -nworst 10 
+    -npaths 10 
+    -file {setup_paths.txt} 
+
+Delay Model:
+    Slow 1200mV 85C Model
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Summary of Paths                                                                                                                                                                                                                                                                                                    ;
++-------+------------------------------------------------+-----------------------------------------------------------------------------------------------------------------+------------------------------------------------+------------------------------------------------+--------------+------------+------------+
+; Slack ; From Node                                      ; To Node                                                                                                         ; Launch Clock                                   ; Latch Clock                                    ; Relationship ; Clock Skew ; Data Delay ;
++-------+------------------------------------------------+-----------------------------------------------------------------------------------------------------------------+------------------------------------------------+------------------------------------------------+--------------+------------+------------+
+; 2.241 ; hdmi:U2|state.videoDataGuardBand               ; hdmi:U2|shift_b[0]                                                                                              ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 7.407        ; -0.180     ; 4.987      ;
+; 2.309 ; hdmi:U2|state.dataIslandPostGuard              ; hdmi:U2|shift_b[0]                                                                                              ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 7.407        ; -0.179     ; 4.920      ;
+; 2.626 ; hdmi:U2|state.dataIslandPreGuard               ; hdmi:U2|shift_b[0]                                                                                              ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 7.407        ; -0.180     ; 4.602      ;
+; 2.918 ; U1|altpll_component|auto_generated|pll1|clk[0] ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFHI ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 3.703        ; 3.775      ; 4.103      ;
+; 2.977 ; U1|altpll_component|auto_generated|pll1|clk[0] ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFHI ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 3.703        ; 3.775      ; 4.044      ;
+; 2.987 ; mreq_s1                                        ; dbg_any_wr                                                                                                      ; U1|altpll_component|auto_generated|pll1|clk[2] ; U1|altpll_component|auto_generated|pll1|clk[2] ; 8.888        ; -0.074     ; 5.828      ;
+; 3.141 ; U1|altpll_component|auto_generated|pll1|clk[0] ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFLO ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 3.703        ; 3.774      ; 4.204      ;
+; 3.147 ; wr_s1                                          ; dbg_any_wr                                                                                                      ; U1|altpll_component|auto_generated|pll1|clk[2] ; U1|altpll_component|auto_generated|pll1|clk[2] ; 8.888        ; -0.074     ; 5.668      ;
+; 3.176 ; U1|altpll_component|auto_generated|pll1|clk[0] ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFLO ; U1|altpll_component|auto_generated|pll1|clk[0] ; U1|altpll_component|auto_generated|pll1|clk[1] ; 3.703        ; 3.774      ; 4.169      ;
+; 3.242 ; mreq_s1                                        ; dbg_cnt[0]                                                                                                      ; U1|altpll_component|auto_generated|pll1|clk[2] ; U1|altpll_component|auto_generated|pll1|clk[2] ; 8.888        ; -0.074     ; 5.573      ;
++-------+------------------------------------------------+-----------------------------------------------------------------------------------------------------------------+------------------------------------------------+------------------------------------------------+--------------+------------+------------+
+
+Path #1: Setup slack is 2.241 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; hdmi:U2|state.videoDataGuardBand               ;
+; To Node            ; hdmi:U2|shift_b[0]                             ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1] ;
+; Data Arrival Time  ; 5.303                                          ;
+; Data Required Time ; 7.544                                          ;
+; Slack              ; 2.241                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 7.407  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.180 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.987  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 4     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.316       ; 100        ; 0.316  ; 0.316  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 5     ; 3.081       ; 61         ; 0.000  ; 1.494  ;
+;    Cell                   ;        ; 6     ; 1.645       ; 32         ; 0.000  ; 0.494  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 5          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.110      ;            ; -0.110 ; -0.110 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                              ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element                          ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time                 ;
+; 0.316   ; 0.316   ;    ;      ;        ;                    ; clock path                       ;
+;   0.316 ;   0.316 ; R  ;      ;        ;                    ; clock network delay              ;
+; 5.303   ; 4.987   ;    ;      ;        ;                    ; data path                        ;
+;   0.577 ;   0.261 ;    ; uTco ; 1      ; FF_X22_Y22_N9      ; hdmi:U2|state.videoDataGuardBand ;
+;   0.577 ;   0.000 ; FF ; CELL ; 21     ; FF_X22_Y22_N9      ; U2|state.videoDataGuardBand|q    ;
+;   1.025 ;   0.448 ; FF ; IC   ; 1      ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|datab            ;
+;   1.519 ;   0.494 ; FR ; CELL ; 16     ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|combout          ;
+;   2.420 ;   0.901 ; RR ; IC   ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|dataa               ;
+;   2.824 ;   0.404 ; RR ; CELL ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|combout             ;
+;   4.318 ;   1.494 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|dataa               ;
+;   4.789 ;   0.471 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|combout             ;
+;   5.027 ;   0.238 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|datad       ;
+;   5.204 ;   0.177 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|combout     ;
+;   5.204 ;   0.000 ; RR ; IC   ; 1      ; FF_X23_Y21_N21     ; U2|shift_b[0]|d                  ;
+;   5.303 ;   0.099 ; RR ; CELL ; 1      ; FF_X23_Y21_N21     ; hdmi:U2|shift_b[0]               ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+
++--------------------------------------------------------------------------------+
+; Data Required Path                                                             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location       ; Element             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; 7.407   ; 7.407    ;    ;      ;        ;                ; latch edge time     ;
+; 7.543   ; 0.136    ;    ;      ;        ;                ; clock path          ;
+;   7.297 ;   -0.110 ; R  ;      ;        ;                ; clock network delay ;
+;   7.543 ;   0.246  ;    ;      ;        ;                ; clock pessimism     ;
+; 7.523   ; -0.020   ;    ;      ;        ;                ; clock uncertainty   ;
+; 7.544   ; 0.021    ;    ; uTsu ; 1      ; FF_X23_Y21_N21 ; hdmi:U2|shift_b[0]  ;
++---------+----------+----+------+--------+----------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #2: Setup slack is 2.309 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; hdmi:U2|state.dataIslandPostGuard              ;
+; To Node            ; hdmi:U2|shift_b[0]                             ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1] ;
+; Data Arrival Time  ; 5.235                                          ;
+; Data Required Time ; 7.544                                          ;
+; Slack              ; 2.309                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 7.407  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.179 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.920  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 4     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.315       ; 100        ; 0.315  ; 0.315  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 5     ; 3.213       ; 65         ; 0.000  ; 1.494  ;
+;    Cell                   ;        ; 6     ; 1.446       ; 29         ; 0.000  ; 0.471  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 5          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.110      ;            ; -0.110 ; -0.110 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                               ;
++---------+---------+----+------+--------+--------------------+-----------------------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element                           ;
++---------+---------+----+------+--------+--------------------+-----------------------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time                  ;
+; 0.315   ; 0.315   ;    ;      ;        ;                    ; clock path                        ;
+;   0.315 ;   0.315 ; R  ;      ;        ;                    ; clock network delay               ;
+; 5.235   ; 4.920   ;    ;      ;        ;                    ; data path                         ;
+;   0.576 ;   0.261 ;    ; uTco ; 1      ; FF_X21_Y22_N5      ; hdmi:U2|state.dataIslandPostGuard ;
+;   0.576 ;   0.000 ; FF ; CELL ; 22     ; FF_X21_Y22_N5      ; U2|state.dataIslandPostGuard|q    ;
+;   1.156 ;   0.580 ; FF ; IC   ; 1      ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|datac             ;
+;   1.451 ;   0.295 ; FR ; CELL ; 16     ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|combout           ;
+;   2.352 ;   0.901 ; RR ; IC   ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|dataa                ;
+;   2.756 ;   0.404 ; RR ; CELL ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|combout              ;
+;   4.250 ;   1.494 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|dataa                ;
+;   4.721 ;   0.471 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|combout              ;
+;   4.959 ;   0.238 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|datad        ;
+;   5.136 ;   0.177 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|combout      ;
+;   5.136 ;   0.000 ; RR ; IC   ; 1      ; FF_X23_Y21_N21     ; U2|shift_b[0]|d                   ;
+;   5.235 ;   0.099 ; RR ; CELL ; 1      ; FF_X23_Y21_N21     ; hdmi:U2|shift_b[0]                ;
++---------+---------+----+------+--------+--------------------+-----------------------------------+
+
++--------------------------------------------------------------------------------+
+; Data Required Path                                                             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location       ; Element             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; 7.407   ; 7.407    ;    ;      ;        ;                ; latch edge time     ;
+; 7.543   ; 0.136    ;    ;      ;        ;                ; clock path          ;
+;   7.297 ;   -0.110 ; R  ;      ;        ;                ; clock network delay ;
+;   7.543 ;   0.246  ;    ;      ;        ;                ; clock pessimism     ;
+; 7.523   ; -0.020   ;    ;      ;        ;                ; clock uncertainty   ;
+; 7.544   ; 0.021    ;    ; uTsu ; 1      ; FF_X23_Y21_N21 ; hdmi:U2|shift_b[0]  ;
++---------+----------+----+------+--------+----------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #3: Setup slack is 2.626 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; hdmi:U2|state.dataIslandPreGuard               ;
+; To Node            ; hdmi:U2|shift_b[0]                             ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1] ;
+; Data Arrival Time  ; 4.918                                          ;
+; Data Required Time ; 7.544                                          ;
+; Slack              ; 2.626                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 7.407  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.180 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.602  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 4     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.316       ; 100        ; 0.316  ; 0.316  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 5     ; 3.022       ; 65         ; 0.000  ; 1.494  ;
+;    Cell                   ;        ; 6     ; 1.319       ; 28         ; 0.000  ; 0.471  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 5          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.110      ;            ; -0.110 ; -0.110 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                              ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element                          ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time                 ;
+; 0.316   ; 0.316   ;    ;      ;        ;                    ; clock path                       ;
+;   0.316 ;   0.316 ; R  ;      ;        ;                    ; clock network delay              ;
+; 4.918   ; 4.602   ;    ;      ;        ;                    ; data path                        ;
+;   0.577 ;   0.261 ;    ; uTco ; 1      ; FF_X22_Y22_N11     ; hdmi:U2|state.dataIslandPreGuard ;
+;   0.577 ;   0.000 ; FF ; CELL ; 22     ; FF_X22_Y22_N11     ; U2|state.dataIslandPreGuard|q    ;
+;   0.966 ;   0.389 ; FF ; IC   ; 1      ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|datad            ;
+;   1.134 ;   0.168 ; FR ; CELL ; 16     ; LCCOMB_X22_Y22_N4  ; U2|shift_b[1]~0|combout          ;
+;   2.035 ;   0.901 ; RR ; IC   ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|dataa               ;
+;   2.439 ;   0.404 ; RR ; CELL ; 1      ; LCCOMB_X22_Y19_N0  ; U2|shift_b~3|combout             ;
+;   3.933 ;   1.494 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|dataa               ;
+;   4.404 ;   0.471 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N6  ; U2|shift_b~4|combout             ;
+;   4.642 ;   0.238 ; RR ; IC   ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|datad       ;
+;   4.819 ;   0.177 ; RR ; CELL ; 1      ; LCCOMB_X23_Y21_N20 ; U2|shift_b[0]~feeder|combout     ;
+;   4.819 ;   0.000 ; RR ; IC   ; 1      ; FF_X23_Y21_N21     ; U2|shift_b[0]|d                  ;
+;   4.918 ;   0.099 ; RR ; CELL ; 1      ; FF_X23_Y21_N21     ; hdmi:U2|shift_b[0]               ;
++---------+---------+----+------+--------+--------------------+----------------------------------+
+
++--------------------------------------------------------------------------------+
+; Data Required Path                                                             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location       ; Element             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; 7.407   ; 7.407    ;    ;      ;        ;                ; latch edge time     ;
+; 7.543   ; 0.136    ;    ;      ;        ;                ; clock path          ;
+;   7.297 ;   -0.110 ; R  ;      ;        ;                ; clock network delay ;
+;   7.543 ;   0.246  ;    ;      ;        ;                ; clock pessimism     ;
+; 7.523   ; -0.020   ;    ;      ;        ;                ; clock uncertainty   ;
+; 7.544   ; 0.021    ;    ; uTsu ; 1      ; FF_X23_Y21_N21 ; hdmi:U2|shift_b[0]  ;
++---------+----------+----+------+--------+----------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #4: Setup slack is 2.918 
+===============================================================================
++--------------------------------------------------------------------------------------------------------------------------------------+
+; Path Summary                                                                                                                         ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; Property           ; Value                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; From Node          ; U1|altpll_component|auto_generated|pll1|clk[0]                                                                  ;
+; To Node            ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFHI ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] (INVERTED)                                                       ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1]                                                                  ;
+; Data Arrival Time  ; 18.990                                                                                                          ;
+; Data Required Time ; 21.908                                                                                                          ;
+; Slack              ; 2.918                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+
++----------------------------------------------------------------------------------------+
+; Statistics                                                                             ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Property                  ; Value ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 3.703 ;       ;             ;            ;        ;        ;
+; Clock Skew                ; 3.775 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.103 ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;       ; 1     ;             ;            ;        ;        ;
+; Physical Delays           ;       ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -3.631      ;            ; -3.631 ; -3.631 ;
+;   Data                    ;       ;       ;             ;            ;        ;        ;
+;    IC                     ;       ; 2     ; 3.655       ; 89         ; 1.348  ; 2.307  ;
+;    Cell                   ;       ; 2     ; 0.448       ; 10         ; 0.000  ; 0.448  ;
+;  Required Path            ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -0.102      ;            ; -0.102 ; -0.102 ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                                                                                                                    ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location                ; Element                                                                                                         ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 18.518   ; 18.518   ;    ;      ;        ;                         ; launch edge time                                                                                                ;
+; 14.887   ; -3.631   ;    ;      ;        ;                         ; clock path                                                                                                      ;
+;   14.887 ;   -3.631 ; F  ;      ;        ;                         ; clock network delay                                                                                             ;
+; 18.990   ; 4.103    ;    ;      ;        ;                         ; data path                                                                                                       ;
+;   17.194 ;   2.307  ; FF ; IC   ; 1      ; CLKCTRL_G3              ; U1|altpll_component|auto_generated|clk[0]~clkctrl|inclk[0]                                                      ;
+;   17.194 ;   0.000  ; FF ; CELL ; 676    ; CLKCTRL_G3              ; U1|altpll_component|auto_generated|clk[0]~clkctrl|outclk                                                        ;
+;   18.542 ;   1.348  ; FF ; IC   ; 1      ; DDIOOUTCELL_X28_Y24_N11 ; U2|ddio_inst|ALTDDIO_OUT_component|auto_generated|ddio_outa[1]|datainhi                                         ;
+;   18.990 ;   0.448  ; FF ; CELL ; 0      ; DDIOOUTCELL_X28_Y24_N11 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFHI ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Required Path                                                                                                                                                                   ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location                ; Element                                                                                                         ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 22.221   ; 22.221   ;    ;      ;        ;                         ; latch edge time                                                                                                 ;
+; 22.365   ; 0.144    ;    ;      ;        ;                         ; clock path                                                                                                      ;
+;   22.119 ;   -0.102 ; R  ;      ;        ;                         ; clock network delay                                                                                             ;
+;   22.365 ;   0.246  ;    ;      ;        ;                         ; clock pessimism                                                                                                 ;
+; 22.345   ; -0.020   ;    ;      ;        ;                         ; clock uncertainty                                                                                               ;
+; 21.908   ; -0.437   ;    ; uTsu ; 0      ; DDIOOUTCELL_X28_Y24_N11 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFHI ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #5: Setup slack is 2.977 
+===============================================================================
++--------------------------------------------------------------------------------------------------------------------------------------+
+; Path Summary                                                                                                                         ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; Property           ; Value                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; From Node          ; U1|altpll_component|auto_generated|pll1|clk[0]                                                                  ;
+; To Node            ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFHI ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] (INVERTED)                                                       ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1]                                                                  ;
+; Data Arrival Time  ; 18.931                                                                                                          ;
+; Data Required Time ; 21.908                                                                                                          ;
+; Slack              ; 2.977                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+
++----------------------------------------------------------------------------------------+
+; Statistics                                                                             ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Property                  ; Value ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 3.703 ;       ;             ;            ;        ;        ;
+; Clock Skew                ; 3.775 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.044 ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;       ; 1     ;             ;            ;        ;        ;
+; Physical Delays           ;       ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -3.631      ;            ; -3.631 ; -3.631 ;
+;   Data                    ;       ;       ;             ;            ;        ;        ;
+;    IC                     ;       ; 2     ; 3.655       ; 90         ; 1.348  ; 2.307  ;
+;    Cell                   ;       ; 2     ; 0.389       ; 9          ; 0.000  ; 0.389  ;
+;  Required Path            ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -0.102      ;            ; -0.102 ; -0.102 ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                                                                                                                   ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location               ; Element                                                                                                         ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 18.518   ; 18.518   ;    ;      ;        ;                        ; launch edge time                                                                                                ;
+; 14.887   ; -3.631   ;    ;      ;        ;                        ; clock path                                                                                                      ;
+;   14.887 ;   -3.631 ; F  ;      ;        ;                        ; clock network delay                                                                                             ;
+; 18.931   ; 4.044    ;    ;      ;        ;                        ; data path                                                                                                       ;
+;   17.194 ;   2.307  ; FF ; IC   ; 1      ; CLKCTRL_G3             ; U1|altpll_component|auto_generated|clk[0]~clkctrl|inclk[0]                                                      ;
+;   17.194 ;   0.000  ; FF ; CELL ; 676    ; CLKCTRL_G3             ; U1|altpll_component|auto_generated|clk[0]~clkctrl|outclk                                                        ;
+;   18.542 ;   1.348  ; FF ; IC   ; 1      ; DDIOOUTCELL_X28_Y24_N4 ; U2|ddio_inst|ALTDDIO_OUT_component|auto_generated|ddio_outa[0]|datainhi                                         ;
+;   18.931 ;   0.389  ; FR ; CELL ; 0      ; DDIOOUTCELL_X28_Y24_N4 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFHI ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Required Path                                                                                                                                                                  ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location               ; Element                                                                                                         ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 22.221   ; 22.221   ;    ;      ;        ;                        ; latch edge time                                                                                                 ;
+; 22.365   ; 0.144    ;    ;      ;        ;                        ; clock path                                                                                                      ;
+;   22.119 ;   -0.102 ; R  ;      ;        ;                        ; clock network delay                                                                                             ;
+;   22.365 ;   0.246  ;    ;      ;        ;                        ; clock pessimism                                                                                                 ;
+; 22.345   ; -0.020   ;    ;      ;        ;                        ; clock uncertainty                                                                                               ;
+; 21.908   ; -0.437   ;    ; uTsu ; 0      ; DDIOOUTCELL_X28_Y24_N4 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFHI ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #6: Setup slack is 2.987 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; mreq_s1                                        ;
+; To Node            ; dbg_any_wr                                     ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Data Arrival Time  ; 6.153                                          ;
+; Data Required Time ; 9.140                                          ;
+; Slack              ; 2.987                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 8.888  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.074 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 5.828  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 3     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.325       ; 100        ; 0.325  ; 0.325  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 4     ; 3.620       ; 62         ; 0.448  ; 1.538  ;
+;    Cell                   ;        ; 5     ; 1.947       ; 33         ; 0.000  ; 0.795  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 4          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.095      ;            ; -0.095 ; -0.095 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-----------------------------------------------------------------------------------+
+; Data Arrival Path                                                                 ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element             ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time    ;
+; 0.325   ; 0.325   ;    ;      ;        ;                    ; clock path          ;
+;   0.325 ;   0.325 ; R  ;      ;        ;                    ; clock network delay ;
+; 6.153   ; 5.828   ;    ;      ;        ;                    ; data path           ;
+;   0.586 ;   0.261 ;    ; uTco ; 1      ; FF_X18_Y12_N11     ; mreq_s1             ;
+;   0.586 ;   0.000 ; FF ; CELL ; 3      ; FF_X18_Y12_N11     ; mreq_s1|q           ;
+;   1.034 ;   0.448 ; FF ; IC   ; 1      ; LCCOMB_X18_Y12_N14 ; process_3~0|dataa   ;
+;   1.454 ;   0.420 ; FR ; CELL ; 4      ; LCCOMB_X18_Y12_N14 ; process_3~0|combout ;
+;   1.975 ;   0.521 ; RR ; IC   ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|dataa   ;
+;   2.380 ;   0.405 ; RR ; CELL ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|combout ;
+;   3.918 ;   1.538 ; RR ; IC   ; 1      ; LCCOMB_X26_Y14_N24 ; process_3~4|datac   ;
+;   4.245 ;   0.327 ; RR ; CELL ; 25     ; LCCOMB_X26_Y14_N24 ; process_3~4|combout ;
+;   5.358 ;   1.113 ; RR ; IC   ; 1      ; FF_X21_Y12_N17     ; dbg_any_wr|ena      ;
+;   6.153 ;   0.795 ; RR ; CELL ; 1      ; FF_X21_Y12_N17     ; dbg_any_wr          ;
++---------+---------+----+------+--------+--------------------+---------------------+
+
++--------------------------------------------------------------------------------+
+; Data Required Path                                                             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location       ; Element             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; 8.888   ; 8.888    ;    ;      ;        ;                ; latch edge time     ;
+; 9.139   ; 0.251    ;    ;      ;        ;                ; clock path          ;
+;   8.793 ;   -0.095 ; R  ;      ;        ;                ; clock network delay ;
+;   9.139 ;   0.346  ;    ;      ;        ;                ; clock pessimism     ;
+; 9.119   ; -0.020   ;    ;      ;        ;                ; clock uncertainty   ;
+; 9.140   ; 0.021    ;    ; uTsu ; 1      ; FF_X21_Y12_N17 ; dbg_any_wr          ;
++---------+----------+----+------+--------+----------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #7: Setup slack is 3.141 
+===============================================================================
++--------------------------------------------------------------------------------------------------------------------------------------+
+; Path Summary                                                                                                                         ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; Property           ; Value                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; From Node          ; U1|altpll_component|auto_generated|pll1|clk[0]                                                                  ;
+; To Node            ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFLO ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] (INVERTED)                                                       ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1]                                                                  ;
+; Data Arrival Time  ; 19.091                                                                                                          ;
+; Data Required Time ; 22.232                                                                                                          ;
+; Slack              ; 3.141                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+
++----------------------------------------------------------------------------------------+
+; Statistics                                                                             ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Property                  ; Value ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 3.703 ;       ;             ;            ;        ;        ;
+; Clock Skew                ; 3.774 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.204 ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;       ; 1     ;             ;            ;        ;        ;
+; Physical Delays           ;       ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -3.631      ;            ; -3.631 ; -3.631 ;
+;   Data                    ;       ;       ;             ;            ;        ;        ;
+;    IC                     ;       ; 2     ; 3.655       ; 86         ; 1.348  ; 2.307  ;
+;    Cell                   ;       ; 2     ; 0.549       ; 13         ; 0.000  ; 0.549  ;
+;  Required Path            ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -0.103      ;            ; -0.103 ; -0.103 ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                                                                                                                    ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location                ; Element                                                                                                         ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 18.518   ; 18.518   ;    ;      ;        ;                         ; launch edge time                                                                                                ;
+; 14.887   ; -3.631   ;    ;      ;        ;                         ; clock path                                                                                                      ;
+;   14.887 ;   -3.631 ; F  ;      ;        ;                         ; clock network delay                                                                                             ;
+; 19.091   ; 4.204    ;    ;      ;        ;                         ; data path                                                                                                       ;
+;   17.194 ;   2.307  ; FF ; IC   ; 1      ; CLKCTRL_G3              ; U1|altpll_component|auto_generated|clk[0]~clkctrl|inclk[0]                                                      ;
+;   17.194 ;   0.000  ; FF ; CELL ; 676    ; CLKCTRL_G3              ; U1|altpll_component|auto_generated|clk[0]~clkctrl|outclk                                                        ;
+;   18.542 ;   1.348  ; FF ; IC   ; 1      ; DDIOOUTCELL_X28_Y24_N11 ; U2|ddio_inst|ALTDDIO_OUT_component|auto_generated|ddio_outa[1]|datainlo                                         ;
+;   19.091 ;   0.549  ; FF ; CELL ; 0      ; DDIOOUTCELL_X28_Y24_N11 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFLO ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Required Path                                                                                                                                                                   ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location                ; Element                                                                                                         ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 22.221   ; 22.221   ;    ;      ;        ;                         ; latch edge time                                                                                                 ;
+; 22.364   ; 0.143    ;    ;      ;        ;                         ; clock path                                                                                                      ;
+;   22.118 ;   -0.103 ; R  ;      ;        ;                         ; clock network delay                                                                                             ;
+;   22.364 ;   0.246  ;    ;      ;        ;                         ; clock pessimism                                                                                                 ;
+; 22.344   ; -0.020   ;    ;      ;        ;                         ; clock uncertainty                                                                                               ;
+; 22.232   ; -0.112   ;    ; uTsu ; 0      ; DDIOOUTCELL_X28_Y24_N11 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[1]~DFFLO ;
++----------+----------+----+------+--------+-------------------------+-----------------------------------------------------------------------------------------------------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #8: Setup slack is 3.147 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; wr_s1                                          ;
+; To Node            ; dbg_any_wr                                     ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Data Arrival Time  ; 5.993                                          ;
+; Data Required Time ; 9.140                                          ;
+; Slack              ; 3.147                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 8.888  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.074 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 5.668  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 3     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.325       ; 100        ; 0.325  ; 0.325  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 4     ; 3.703       ; 65         ; 0.521  ; 1.538  ;
+;    Cell                   ;        ; 5     ; 1.704       ; 30         ; 0.000  ; 0.795  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 4          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.095      ;            ; -0.095 ; -0.095 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-----------------------------------------------------------------------------------+
+; Data Arrival Path                                                                 ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element             ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time    ;
+; 0.325   ; 0.325   ;    ;      ;        ;                    ; clock path          ;
+;   0.325 ;   0.325 ; R  ;      ;        ;                    ; clock network delay ;
+; 5.993   ; 5.668   ;    ;      ;        ;                    ; data path           ;
+;   0.586 ;   0.261 ;    ; uTco ; 1      ; FF_X18_Y12_N27     ; wr_s1               ;
+;   0.586 ;   0.000 ; RR ; CELL ; 3      ; FF_X18_Y12_N27     ; wr_s1|q             ;
+;   1.117 ;   0.531 ; RR ; IC   ; 1      ; LCCOMB_X18_Y12_N14 ; process_3~0|datad   ;
+;   1.294 ;   0.177 ; RR ; CELL ; 4      ; LCCOMB_X18_Y12_N14 ; process_3~0|combout ;
+;   1.815 ;   0.521 ; RR ; IC   ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|dataa   ;
+;   2.220 ;   0.405 ; RR ; CELL ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|combout ;
+;   3.758 ;   1.538 ; RR ; IC   ; 1      ; LCCOMB_X26_Y14_N24 ; process_3~4|datac   ;
+;   4.085 ;   0.327 ; RR ; CELL ; 25     ; LCCOMB_X26_Y14_N24 ; process_3~4|combout ;
+;   5.198 ;   1.113 ; RR ; IC   ; 1      ; FF_X21_Y12_N17     ; dbg_any_wr|ena      ;
+;   5.993 ;   0.795 ; RR ; CELL ; 1      ; FF_X21_Y12_N17     ; dbg_any_wr          ;
++---------+---------+----+------+--------+--------------------+---------------------+
+
++--------------------------------------------------------------------------------+
+; Data Required Path                                                             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location       ; Element             ;
++---------+----------+----+------+--------+----------------+---------------------+
+; 8.888   ; 8.888    ;    ;      ;        ;                ; latch edge time     ;
+; 9.139   ; 0.251    ;    ;      ;        ;                ; clock path          ;
+;   8.793 ;   -0.095 ; R  ;      ;        ;                ; clock network delay ;
+;   9.139 ;   0.346  ;    ;      ;        ;                ; clock pessimism     ;
+; 9.119   ; -0.020   ;    ;      ;        ;                ; clock uncertainty   ;
+; 9.140   ; 0.021    ;    ; uTsu ; 1      ; FF_X21_Y12_N17 ; dbg_any_wr          ;
++---------+----------+----+------+--------+----------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #9: Setup slack is 3.176 
+===============================================================================
++--------------------------------------------------------------------------------------------------------------------------------------+
+; Path Summary                                                                                                                         ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; Property           ; Value                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+; From Node          ; U1|altpll_component|auto_generated|pll1|clk[0]                                                                  ;
+; To Node            ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFLO ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[0] (INVERTED)                                                       ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[1]                                                                  ;
+; Data Arrival Time  ; 19.056                                                                                                          ;
+; Data Required Time ; 22.232                                                                                                          ;
+; Slack              ; 3.176                                                                                                           ;
++--------------------+-----------------------------------------------------------------------------------------------------------------+
+
++----------------------------------------------------------------------------------------+
+; Statistics                                                                             ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Property                  ; Value ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 3.703 ;       ;             ;            ;        ;        ;
+; Clock Skew                ; 3.774 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 4.169 ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;       ; 1     ;             ;            ;        ;        ;
+; Physical Delays           ;       ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -3.631      ;            ; -3.631 ; -3.631 ;
+;   Data                    ;       ;       ;             ;            ;        ;        ;
+;    IC                     ;       ; 2     ; 3.655       ; 87         ; 1.348  ; 2.307  ;
+;    Cell                   ;       ; 2     ; 0.514       ; 12         ; 0.000  ; 0.514  ;
+;  Required Path            ;       ;       ;             ;            ;        ;        ;
+;   Clock                   ;       ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;       ; 1     ; -0.103      ;            ; -0.103 ; -0.103 ;
++---------------------------+-------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Arrival Path                                                                                                                                                                   ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location               ; Element                                                                                                         ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 18.518   ; 18.518   ;    ;      ;        ;                        ; launch edge time                                                                                                ;
+; 14.887   ; -3.631   ;    ;      ;        ;                        ; clock path                                                                                                      ;
+;   14.887 ;   -3.631 ; F  ;      ;        ;                        ; clock network delay                                                                                             ;
+; 19.056   ; 4.169    ;    ;      ;        ;                        ; data path                                                                                                       ;
+;   17.194 ;   2.307  ; FF ; IC   ; 1      ; CLKCTRL_G3             ; U1|altpll_component|auto_generated|clk[0]~clkctrl|inclk[0]                                                      ;
+;   17.194 ;   0.000  ; FF ; CELL ; 676    ; CLKCTRL_G3             ; U1|altpll_component|auto_generated|clk[0]~clkctrl|outclk                                                        ;
+;   18.542 ;   1.348  ; FF ; IC   ; 1      ; DDIOOUTCELL_X28_Y24_N4 ; U2|ddio_inst|ALTDDIO_OUT_component|auto_generated|ddio_outa[0]|datainlo                                         ;
+;   19.056 ;   0.514  ; FR ; CELL ; 0      ; DDIOOUTCELL_X28_Y24_N4 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFLO ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Data Required Path                                                                                                                                                                  ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; Total    ; Incr     ; RF ; Type ; Fanout ; Location               ; Element                                                                                                         ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+; 22.221   ; 22.221   ;    ;      ;        ;                        ; latch edge time                                                                                                 ;
+; 22.364   ; 0.143    ;    ;      ;        ;                        ; clock path                                                                                                      ;
+;   22.118 ;   -0.103 ; R  ;      ;        ;                        ; clock network delay                                                                                             ;
+;   22.364 ;   0.246  ;    ;      ;        ;                        ; clock pessimism                                                                                                 ;
+; 22.344   ; -0.020   ;    ;      ;        ;                        ; clock uncertainty                                                                                               ;
+; 22.232   ; -0.112   ;    ; uTsu ; 0      ; DDIOOUTCELL_X28_Y24_N4 ; hdmi:U2|altddio_out1:ddio_inst|altddio_out:ALTDDIO_OUT_component|ddio_out_0aj:auto_generated|ddio_outa[0]~DFFLO ;
++----------+----------+----+------+--------+------------------------+-----------------------------------------------------------------------------------------------------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+
+Path #10: Setup slack is 3.242 
+===============================================================================
++---------------------------------------------------------------------+
+; Path Summary                                                        ;
++--------------------+------------------------------------------------+
+; Property           ; Value                                          ;
++--------------------+------------------------------------------------+
+; From Node          ; mreq_s1                                        ;
+; To Node            ; dbg_cnt[0]                                     ;
+; Launch Clock       ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Latch Clock        ; U1|altpll_component|auto_generated|pll1|clk[2] ;
+; Data Arrival Time  ; 5.898                                          ;
+; Data Required Time ; 9.140                                          ;
+; Slack              ; 3.242                                          ;
++--------------------+------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+; Statistics                                                                              ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Property                  ; Value  ; Count ; Total Delay ; % of Total ; Min    ; Max    ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+; Setup Relationship        ; 8.888  ;       ;             ;            ;        ;        ;
+; Clock Skew                ; -0.074 ;       ;             ;            ;        ;        ;
+; Data Delay                ; 5.573  ;       ;             ;            ;        ;        ;
+; Number of Logic Levels    ;        ; 3     ;             ;            ;        ;        ;
+; Physical Delays           ;        ;       ;             ;            ;        ;        ;
+;  Arrival Path             ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; 0.325       ; 100        ; 0.325  ; 0.325  ;
+;   Data                    ;        ;       ;             ;            ;        ;        ;
+;    IC                     ;        ; 4     ; 3.365       ; 60         ; 0.448  ; 1.538  ;
+;    Cell                   ;        ; 5     ; 1.947       ; 34         ; 0.000  ; 0.795  ;
+;    uTco                   ;        ; 1     ; 0.261       ; 4          ; 0.261  ; 0.261  ;
+;  Required Path            ;        ;       ;             ;            ;        ;        ;
+;   Clock                   ;        ;       ;             ;            ;        ;        ;
+;    Clock Network (Lumped) ;        ; 1     ; -0.095      ;            ; -0.095 ; -0.095 ;
++---------------------------+--------+-------+-------------+------------+--------+--------+
+Note: Negative delays are omitted from totals when calculating percentages
+
++-----------------------------------------------------------------------------------+
+; Data Arrival Path                                                                 ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; Total   ; Incr    ; RF ; Type ; Fanout ; Location           ; Element             ;
++---------+---------+----+------+--------+--------------------+---------------------+
+; 0.000   ; 0.000   ;    ;      ;        ;                    ; launch edge time    ;
+; 0.325   ; 0.325   ;    ;      ;        ;                    ; clock path          ;
+;   0.325 ;   0.325 ; R  ;      ;        ;                    ; clock network delay ;
+; 5.898   ; 5.573   ;    ;      ;        ;                    ; data path           ;
+;   0.586 ;   0.261 ;    ; uTco ; 1      ; FF_X18_Y12_N11     ; mreq_s1             ;
+;   0.586 ;   0.000 ; FF ; CELL ; 3      ; FF_X18_Y12_N11     ; mreq_s1|q           ;
+;   1.034 ;   0.448 ; FF ; IC   ; 1      ; LCCOMB_X18_Y12_N14 ; process_3~0|dataa   ;
+;   1.454 ;   0.420 ; FR ; CELL ; 4      ; LCCOMB_X18_Y12_N14 ; process_3~0|combout ;
+;   1.975 ;   0.521 ; RR ; IC   ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|dataa   ;
+;   2.380 ;   0.405 ; RR ; CELL ; 1      ; LCCOMB_X19_Y12_N28 ; process_3~2|combout ;
+;   3.918 ;   1.538 ; RR ; IC   ; 1      ; LCCOMB_X26_Y14_N24 ; process_3~4|datac   ;
+;   4.245 ;   0.327 ; RR ; CELL ; 25     ; LCCOMB_X26_Y14_N24 ; process_3~4|combout ;
+;   5.103 ;   0.858 ; RR ; IC   ; 1      ; FF_X26_Y15_N5      ; dbg_cnt[0]|ena      ;
+;   5.898 ;   0.795 ; RR ; CELL ; 1      ; FF_X26_Y15_N5      ; dbg_cnt[0]          ;
++---------+---------+----+------+--------+--------------------+---------------------+
+
++-------------------------------------------------------------------------------+
+; Data Required Path                                                            ;
++---------+----------+----+------+--------+---------------+---------------------+
+; Total   ; Incr     ; RF ; Type ; Fanout ; Location      ; Element             ;
++---------+----------+----+------+--------+---------------+---------------------+
+; 8.888   ; 8.888    ;    ;      ;        ;               ; latch edge time     ;
+; 9.139   ; 0.251    ;    ;      ;        ;               ; clock path          ;
+;   8.793 ;   -0.095 ; R  ;      ;        ;               ; clock network delay ;
+;   9.139 ;   0.346  ;    ;      ;        ;               ; clock pessimism     ;
+; 9.119   ; -0.020   ;    ;      ;        ;               ; clock uncertainty   ;
+; 9.140   ; 0.021    ;    ; uTsu ; 1      ; FF_X26_Y15_N5 ; dbg_cnt[0]          ;
++---------+----------+----+------+--------+---------------+---------------------+
+
+----------------------------
+; Extra Fitter Information ;
+----------------------------
+HTML report is unavailable in plain text report export.
+
+

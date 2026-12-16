@@ -131,6 +131,12 @@ end component;
 	type t_q_pipe is array(0 to 10) of std_logic_vector(39 downto 0);
 	signal q_pipe          : t_q_pipe;
 
+	-- The 11-stage delay line must stay in registers.  Without this Quartus
+	-- recognises the shift pattern and spends one M9K on it, which is needed
+	-- by the tilemap layer.
+	attribute ramstyle : string;
+	attribute ramstyle of q_pipe : signal is "logic";
+
 begin
 
 -- data should be delayed for 11 clocks to allow preamble and guard band generation

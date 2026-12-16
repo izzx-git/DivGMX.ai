@@ -1,4 +1,85 @@
 
+State Machine - |zx_videocard|tilemap:U7|fst
+Name fst.ST_WRB fst.ST_PALW fst.ST_WRITE fst.ST_PWAIT fst.ST_MAP fst.ST_MWAIT fst.ST_NEXT fst.ST_YWRAP2 fst.ST_YWRAP1 fst.ST_YSCROLL fst.ST_YBASE fst.ST_IDLE 
+fst.ST_IDLE 0 0 0 0 0 0 0 0 0 0 0 0 
+fst.ST_YBASE 0 0 0 0 0 0 0 0 0 0 1 1 
+fst.ST_YSCROLL 0 0 0 0 0 0 0 0 0 1 0 1 
+fst.ST_YWRAP1 0 0 0 0 0 0 0 0 1 0 0 1 
+fst.ST_YWRAP2 0 0 0 0 0 0 0 1 0 0 0 1 
+fst.ST_NEXT 0 0 0 0 0 0 1 0 0 0 0 1 
+fst.ST_MWAIT 0 0 0 0 0 1 0 0 0 0 0 1 
+fst.ST_MAP 0 0 0 0 1 0 0 0 0 0 0 1 
+fst.ST_PWAIT 0 0 0 1 0 0 0 0 0 0 0 1 
+fst.ST_WRITE 0 0 1 0 0 0 0 0 0 0 0 1 
+fst.ST_PALW 0 1 0 0 0 0 0 0 0 0 0 1 
+fst.ST_WRB 1 0 0 0 0 0 0 0 0 0 0 1 
+
+State Machine - |zx_videocard|sprites:U6|fst
+Name fst.ST_NEXT fst.ST_WRITEB fst.ST_WRITE fst.ST_PIX fst.ST_ADDR2 fst.ST_CHK2 fst.ST_CHK fst.ST_DY2 fst.ST_DY1 fst.ST_MOD2 fst.ST_MOD1 fst.ST_SETUP fst.ST_CLEAR fst.ST_IDLE 
+fst.ST_IDLE 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+fst.ST_CLEAR 0 0 0 0 0 0 0 0 0 0 0 0 1 1 
+fst.ST_SETUP 0 0 0 0 0 0 0 0 0 0 0 1 0 1 
+fst.ST_MOD1 0 0 0 0 0 0 0 0 0 0 1 0 0 1 
+fst.ST_MOD2 0 0 0 0 0 0 0 0 0 1 0 0 0 1 
+fst.ST_DY1 0 0 0 0 0 0 0 0 1 0 0 0 0 1 
+fst.ST_DY2 0 0 0 0 0 0 0 1 0 0 0 0 0 1 
+fst.ST_CHK 0 0 0 0 0 0 1 0 0 0 0 0 0 1 
+fst.ST_CHK2 0 0 0 0 0 1 0 0 0 0 0 0 0 1 
+fst.ST_ADDR2 0 0 0 0 1 0 0 0 0 0 0 0 0 1 
+fst.ST_PIX 0 0 0 1 0 0 0 0 0 0 0 0 0 1 
+fst.ST_WRITE 0 0 1 0 0 0 0 0 0 0 0 0 0 1 
+fst.ST_WRITEB 0 1 0 0 0 0 0 0 0 0 0 0 0 1 
+fst.ST_NEXT 1 0 0 0 0 0 0 0 0 0 0 0 0 1 
+
+State Machine - |zx_videocard|layer2:U5|fill_state
+Name fill_state.ST_FILL_PAT fill_state.ST_FILL_WAIT fill_state.ST_FILL_NEXT fill_state.ST_FILL_IDLE 
+fill_state.ST_FILL_IDLE 0 0 0 0 
+fill_state.ST_FILL_NEXT 0 0 1 1 
+fill_state.ST_FILL_WAIT 0 1 0 1 
+fill_state.ST_FILL_PAT 1 0 0 1 
+
+State Machine - |zx_videocard|layer2:U5|req_state
+Name req_state.ST_RF_HIGH req_state.ST_RF_LOW req_state.ST_WR_HIGH req_state.ST_WR_LOW req_state.ST_RD_ACK req_state.ST_RD_HIGH req_state.ST_RD_LOW req_state.ST_REQ_IDLE 
+req_state.ST_REQ_IDLE 0 0 0 0 0 0 0 0 
+req_state.ST_RD_LOW 0 0 0 0 0 0 1 1 
+req_state.ST_RD_HIGH 0 0 0 0 0 1 0 1 
+req_state.ST_RD_ACK 0 0 0 0 1 0 0 1 
+req_state.ST_WR_LOW 0 0 0 1 0 0 0 1 
+req_state.ST_WR_HIGH 0 0 1 0 0 0 0 1 
+req_state.ST_RF_LOW 0 1 0 0 0 0 0 1 
+req_state.ST_RF_HIGH 1 0 0 0 0 0 0 1 
+
+State Machine - |zx_videocard|layer2:U5|sdram:U_SDRAM|op
+Name op.OP_RF op.OP_WR op.OP_RD op.OP_NONE 
+op.OP_NONE 0 0 0 0 
+op.OP_RD 0 0 1 1 
+op.OP_WR 0 1 0 1 
+op.OP_RF 1 0 0 1 
+
+State Machine - |zx_videocard|layer2:U5|sdram:U_SDRAM|init_state
+Name init_state.INIT_FINISHED init_state.INIT_LMR_WAIT init_state.INIT_LMR init_state.INIT_REFRESH_WAIT2 init_state.INIT_REFRESH2 init_state.INIT_REFRESH_WAIT1 init_state.INIT_REFRESH1 init_state.INIT_PRECHARGE_WAIT init_state.INIT_PRECHARGE 
+init_state.INIT_PRECHARGE 0 0 0 0 0 0 0 0 0 
+init_state.INIT_PRECHARGE_WAIT 0 0 0 0 0 0 0 1 1 
+init_state.INIT_REFRESH1 0 0 0 0 0 0 1 0 1 
+init_state.INIT_REFRESH_WAIT1 0 0 0 0 0 1 0 0 1 
+init_state.INIT_REFRESH2 0 0 0 0 1 0 0 0 1 
+init_state.INIT_REFRESH_WAIT2 0 0 0 1 0 0 0 0 1 
+init_state.INIT_LMR 0 0 1 0 0 0 0 0 1 
+init_state.INIT_LMR_WAIT 0 1 0 0 0 0 0 0 1 
+init_state.INIT_FINISHED 1 0 0 0 0 0 0 0 1 
+
+State Machine - |zx_videocard|fb640:U4|fill_state
+Name fill_state.ST_FILL_LBW fill_state.ST_FILL_EMIT fill_state.ST_FILL_D2 fill_state.ST_FILL_W2 fill_state.ST_FILL_D1 fill_state.ST_FILL_W1 fill_state.ST_FILL_ADR fill_state.ST_FILL_SETUP fill_state.ST_FILL_IDLE 
+fill_state.ST_FILL_IDLE 0 0 0 0 0 0 0 0 0 
+fill_state.ST_FILL_SETUP 0 0 0 0 0 0 0 1 1 
+fill_state.ST_FILL_ADR 0 0 0 0 0 0 1 0 1 
+fill_state.ST_FILL_W1 0 0 0 0 0 1 0 0 1 
+fill_state.ST_FILL_D1 0 0 0 0 1 0 0 0 1 
+fill_state.ST_FILL_W2 0 0 0 1 0 0 0 0 1 
+fill_state.ST_FILL_D2 0 0 1 0 0 0 0 0 1 
+fill_state.ST_FILL_EMIT 0 1 0 0 0 0 0 0 1 
+fill_state.ST_FILL_LBW 1 0 0 0 0 0 0 0 1 
+
 State Machine - |zx_videocard|hdmi:U2|state
 Name state.videoData state.dataIsland state.dataIslandPostGuard state.dataIslandPreGuard state.dataIslandPreamble state.videoDataGuardBand state.videoDataPreamble state.controlData 
 state.controlData 0 0 0 0 0 0 0 0 

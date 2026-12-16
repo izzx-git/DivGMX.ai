@@ -1,5 +1,10 @@
-PLL_Name	altpll0:U1|altpll:altpll_component|altpll_8sv2:auto_generated|pll1
-PLLJITTER	31
+PLL_Name	altpll0:U1|altpll:altpll_component|altpll_7pv2:auto_generated|pll1
+PLLJITTER	37
+PLLSPEmax	84
+PLLSPEmin	-53
+
+PLL_Name	altpll640:U1B|altpll:altpll_component|altpll_sbt2:auto_generated|pll1
+PLLJITTER	24
 PLLSPEmax	84
 PLLSPEmin	-53
 

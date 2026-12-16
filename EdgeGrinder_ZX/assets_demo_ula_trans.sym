@@ -1,0 +1,5 @@
+start.idle: EQU 0x00008083
+start.copy: EQU 0x00008024
+stripe32: EQU 0x00008086
+start.row: EQU 0x0000801E
+start: EQU 0x00008000
