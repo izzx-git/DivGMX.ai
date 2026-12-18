@@ -16,38 +16,99 @@
 ; setting their ATTR visible bit, then committing via #2B5B.  The ship may
 ; cross the whole playfield horizontally, as in the Scorpion GMX version.
 ;
-; Enemies: two CPC sprite banks are shown as a graphics test.  Patterns
-; 28..47 hold original sprite ID 1 (frames 19..23, five-frame yo-yo), and
-; 48..63 hold the complete four-frame cycle of ID 3 (frames 30..33).  Each
-; frame is a 24x21 image split into four 16x16 quadrants, like the player.
+; Patterns: player 0..27, six enemies/explosions 28..51, laser 52..53,
+; stars 54..63. The disabled ULA bitmap caches the ten explosion frames
+; (#4000..53FF); #5400..5A3F holds terrain samples for the ten stars.
 ;
 ; Input: Kempston joystick (#1F) or QAOP + Space / Sinclair 1 keys.
 ;   Kempston: bit0 right, bit1 left, bit2 down, bit3 up, bit4 fire.
 ;   Keyboard: Q up, A down, O left, P right, Space fire;
 ;             Sinclair 1: 6 left, 7 right, 8 down, 9 up, 0 fire.
 ;   The ship may cross the whole playfield horizontally (X 0..296) as in the
-;   Scorpion GMX version; vertical range keeps the art inside rows 20..179.
+;   Scorpion GMX version; rendered sprite Y is offset 10 rows above CPC logic Y.
 
 	device ZXSPECTRUM128
 	org #8000
 
 ; ---------------------------------------------------------------------------
-; Page-5 data block, loaded by the second tape block at #6000 (see
-; GameData.asm).  Bank 5 is fixed at #4000 on the 128K, so these tables stay
-; readable while Layer-2 capture is active.
+; Main code/state stays in fixed bank 2 below #C000. Runtime map tables are
+; in bank 1, uploads in bank 3, and BASIC-safe art staging in bank 4.
 ; ---------------------------------------------------------------------------
-ENEMY_BASE_FRAMES	equ #6000	; 5 frames x 512 B, quadrant order TL,TR,BL,BR
-TILE_CHAR_IDS		equ #6A00	; 256 tiles x 16 character IDs
+PAGE1_VALUE		equ 17		; bank 1, 128K ROM selected
+PAGE2_VALUE		equ 18		; bank 2, also fixed at #8000
+PAGE3_VALUE		equ 19		; bank 3, 128K ROM selected
+PAGE4_VALUE		equ 20		; bank 4, BASIC-safe staging for bank-5 art
+PAGE5_VALUE		equ 21		; fixed bank 5 holds explosions and enemy phase 0
+PAGE6_VALUE		equ 22		; bank 6 holds enemy animation phase 1
+PAGE0_VALUE		equ 16		; bank 0, 128K ROM selected
+SPRITE_Y_OFFSET	equ 10		; display adjustment; wave/collision coordinates stay CPC-native
+INITIAL_WAVE_DELAY	equ 40		; CPC starts at 23; extra time lets the black map enter
+IM2_VECTOR		equ #5BFF
+
+; Bank-1 C000 window: palette + streaming tables (exact packed order).
+game_palette		equ #C000
+char_pixels		equ #C010
+level_map		equ #E010
+level_map_end		equ #E5CE
+TILE_CHAR_IDS		equ #E5CE
+
+; Bank-3 C000 window: panel, sprite upload data, stars and dynamic digits.
+panel_patterns		equ #C000
+panel_map		equ #D400
+player_patterns	equ #D8B0
+digit_patterns		equ #ECB0
+life_on_left		equ #EDF0
+life_on_right		equ #EE10
+life_off		equ #EE30
+player_grind_patterns	equ #EE50
+
+ENEMY_BASE_FRAMES	equ #6000
 
 start:
 	di
-	; Keep the stack below #C000: with Layer-2 capture enabled, CPU writes
-	; inside #C000..#FFFF are captured into the Layer-2 screen.
-	ld sp,#7F00
-	; Disable ULA, sprites, Layer 2 and tilemap while assets are uploaded.
-	ld bc,#005B
+	ld sp,#5FF0
+	; BASIC has exited. Use bank 0 for the Layer-2 capture window.
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
+	; Shut off Layer-2 capture while the display and sprites are initialized.
+	ld bc,#105B
 	xor a
 	out (c),a
+	ld bc,#135B
+	out (c),a
+	; Disable ULA, sprites and tilemap while assets are uploaded.
+	ld bc,#005B
+	out (c),a
+	out (#FE),a
+
+	; BASIC staged art in bank 4 so its display/system variables stayed safe.
+	; Copy explosions to fixed bank 5 #4000 and enemy phase 0 to #6000.
+	; These must be two copies: #5400..#5A3F is the terrain/star history,
+	; #5BFF is the IM2 vector and #5FF0 is the stack.
+	ld bc,#7FFD
+	ld a,PAGE4_VALUE
+	out (c),a
+	ld hl,#C000
+	ld de,#4000
+	ld bc,5120
+	ldir
+	ld hl,#C000+5120
+	ld de,#6000
+	ld bc,8192
+	ldir
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
+
+	; Enemy phase 1 remains in bank 6 and is paged in only during uploads.
+
+	; Clear star history.
+	ld hl,#5400
+	ld de,#5401
+	ld bc,1599
+	ld (hl),0
+	ldir
 	ld bc,#205B
 	out (c),a
 	ld bc,#105B
@@ -75,6 +136,11 @@ start:
 	out (c),a
 	ld bc,#165B
 	xor a
+	out (c),a
+
+	; Panel/sprite upload data is staged in bank 3's #C000 window.
+	ld bc,#7FFD
+	ld a,PAGE3_VALUE
 	out (c),a
 
 	; Upload original CPC panel patterns to the tilemap pattern RAM.
@@ -140,6 +206,10 @@ start:
 	ld bc,#285B
 	ld a,16
 	out (c),a
+	; Game palette is part of the bank-1 runtime tables.
+	ld bc,#7FFD
+	ld a,PAGE1_VALUE
+	out (c),a
 	ld bc,#295B
 	ld hl,game_palette
 	ld e,16
@@ -149,6 +219,9 @@ start:
 	inc hl
 	dec e
 	jr nz,.palette
+	ld bc,#7FFD
+	ld a,PAGE3_VALUE
+	out (c),a
 
 	; Tilemap shows only the CPC panel: game Y=168..199.
 	ld bc,#315B
@@ -206,13 +279,31 @@ start:
 	inc d
 	ld a,d
 	cp 28
-	jr nz,.player_pattern
+	jr c,.player_pattern
+	jr nz,.extra
+	ld d,52
+	jr .player_pattern
+.extra:
+	cp 64
+	jr c,.player_pattern		; 52-53 laser + 54-63 stars from blob
+	; Clear stale attributes if the program was loaded after another demo.
+	ld d,64
+.hide:
+	dec d
+	ld bc,#215B
+	out (c),d
+	ld b,#24
+	xor a
+	out (c),a
+	ld a,d
+	or a
+	jr nz,.hide
 
 	; Enemy art is not preloaded: each of the six enemy slots owns four
-	; sprite patterns (28 + slot*4) and receives the base frame of its
-	; sprite ID at spawn, one quadrant per interrupt, while the enemy is
-	; still hidden (see enemy_upload_step).  This keeps the art correct for
-	; every wave without keeping all 128 CPC frames in RAM.
+	; sprite patterns (28 + slot*4) and receives the current animation phase
+	; of its sprite ID at spawn and on each phase change, one frame per
+	; interrupt, while the enemy is still hidden (see enemy_upload_step).
+	; This keeps the art correct for every wave without all 128 CPC frames.
 
 	ld bc,#275B
 	xor a				; transparent colour = palette index 0
@@ -221,18 +312,17 @@ start:
 	ld a,1				; share palette window 1
 	out (c),a
 
-	; Player state: box top-left on the 320x240 output.  The converted
-	; frame art is 24x21 pixels at offset 0,0 inside the 32x32 quadrant
-	; box, so X=148, Y=109 puts it exactly in the screen centre.
-	ld hl,148
+	; Player start matches CPC SpritesYXReset: X=29 bytes, Y=102 rows.
+	; ZX X = (29 - 16) * 4 = 52. Y uses CPC row directly.
+	ld hl,52
 	ld (player_x),hl
-	ld a,109
+	ld a,102
 	ld (player_y),a
 	xor a
 	ld (player_frame),a
 	ld (anim_cnt),a
 	ld (input_bits),a
-	; Frame 0 visible, its four quadrants positioned at the centre.
+	; Frame 0 visible at the original left-side start position.
 	ld a,0
 	ld b,#04			; visible, scale 1x
 	call set_frame_sprites
@@ -241,20 +331,16 @@ start:
 	; no art loaded yet (art index = #FF, upload state = 5).
 	call init_enemy_slots
 
-	; Wave pointer and the 25 Hz wave delay (1 = spawn on the first tick,
-	; as in the CPC original).
+	; The CPC value is 23; allow extra map-entry time from the black start.
 	ld hl,wave_data
 	ld (wave_ptr),hl
-	ld a,1
+	ld a,INITIAL_WAVE_DELAY
 	ld (wave_delay),a
 	xor a
 	ld (game_div),a
 
-	ld bc,#205B
-	ld a,#1B			; enable, transparent index, priority 3
-	out (c),a
-	ld bc,#2B5B
-	out (c),c			; commit player and enemy positions on vblank
+	ld hl,0
+	call draw_stars
 
 	; Crop Layer 2 to the 320x160 playfield (rows 20..179 of 320x240).
 	ld bc,#1C5B
@@ -284,6 +370,10 @@ start:
 	out (c),c			; commit tilemap on vblank
 
 	; ---- Layer-2 streaming + triple-buffer initialisation ----
+	; From here CPU writes through #C000..#FFFF must target bank 0.
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
 	; Capture on, Layer 2 display off (bit0=0), level 1, page 0.
 	ld a,#0C
 	ld (ctrl_base),a
@@ -295,13 +385,13 @@ start:
 	ld bc,#135B
 	ld a,#01
 	out (c),a
-	call init_fill_screen
+	call init_clear_screen
 
 	; Fill screen 1 (capture screen 1: #105B bit1=0, #135B bit6=1).
 	ld bc,#135B
 	ld a,#41
 	out (c),a
-	call init_fill_screen
+	call init_clear_screen
 
 	; Fill screen 2 (capture screen 2: #105B bit1=1, #135B bit6=0).
 	ld a,#0E
@@ -312,7 +402,13 @@ start:
 	ld bc,#135B
 	ld a,#01
 	out (c),a
-	call init_fill_screen
+	call init_clear_screen
+	ld hl,level_map
+	ld (map_ptr),hl
+	ld bc,#205B
+	ld a,#1B
+	out (c),a
+	call commit_sprites
 
 	; All three screens now hold the initial 320-ZX-pixel viewport at
 	; scroll 0.  Start with screen 0 visible, step 0 will draw screen 1.
@@ -342,18 +438,37 @@ start:
 	ld bc,#1F5B
 	out (c),c			; commit initial display state on vblank
 
+	; Reassert the fixed panel after the first Layer-2 commit.
+	ld bc,#305B
+	ld a,#13
+	out (c),a
+	ld bc,#3F5B
+	out (c),c
+
+	; Install an IM2 vector and handler in fixed bank-5 memory below #C000.
+	; The empty handler reenables interrupts; game timing still comes from HALT.
+	ld hl,interrupt_handler
+	ld (IM2_VECTOR),hl
+	ld a,high IM2_VECTOR
+	ld i,a
+	im 2
+
 	; Main loop: one scroll step every 50 Hz interrupt.  Player input,
 	; movement and animation are updated once per interrupt as well.
 	ei
 .main_loop:
 	halt
 	call read_input
+	call latch_fire
 	call player_tick		; movement and animation (no commit)
-	call enemy_upload_step		; one art quadrant per interrupt
 	call game_tick_25		; waves, enemy movement and drawing
 	call commit_sprites		; latch sprite registers on the vblank
 	call stream_step
 	jr .main_loop
+
+interrupt_handler:
+	ei
+	ret
 
 ; ---------------------------------------------------------------------------
 ; Clear the 320x160 playfield of the current capture-target screen to colour
@@ -450,6 +565,11 @@ stream_step:
 	ld bc,#135B
 	out (c),a
 
+	; Fetch the map and build this pixel column from bank 1's #C000 tables.
+	; Restore bank 0 before writing into the Layer-2 capture window.
+	ld bc,#7FFD
+	ld a,PAGE1_VALUE
+	out (c),a
 	ld a,(zx_c)
 	and 7
 	jr nz,.table_ok
@@ -474,6 +594,11 @@ stream_step:
 	add a,a
 	ld (pat_off),a
 	call build_column
+	call build_collision_column
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
+	call sample_stars
 	; Current 1-pixel column replaces the ring slot at ring_x.
 	ld hl,(ring_x)
 	ld (write_x),hl
@@ -617,28 +742,76 @@ read_input:
 ;   X: 1 ZX pixel per step (CPC 1 pixel per 25 Hz frame = 2 ZX pixels)
 ;   Y: 2 raster rows per step (CPC 4 rows per 25 Hz frame)
 ; The ship may cross the whole 320-pixel playfield as in the Scorpion GMX
-; version (X 0..296, art 24 pixels wide), and vertically the 24x21 art is
-; kept inside rows 20..179 of the 320x240 output (the 160-row playfield).
+; version (X 0..296). Logic Y remains CPC-native; rendered Y is shifted up 10.
 ; ---------------------------------------------------------------------------
 move_player:
+	xor a
+	ld (slide_active),a
 	ld a,(input_bits)
-	ld b,a
-	bit 3,b				; up
+	bit 3,a				; up
 	jr z,.no_up
 	ld a,(player_y)
-	cp 21				; keep the 24x21 art on row 20 or below
+	cp 32				; rendered Y = logic Y - 10; top stays at row 20 or below
 	jr c,.no_up
 	sub 2
+	ld (player_test_y),a
+	sub 30				; local Layer-2 row of the candidate top edge
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.up_move
+	ld a,1
+	ld (slide_active),a
+.up_move:
+	ld a,(player_y)
+	sub 2
 	ld (player_y),a
+	ld a,(player_y)
+	sub 20				; player's vertical midpoint after move
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.no_up
+	ld a,(shield)
+	or a
+	jr nz,.no_up
+	call player_died
+	ret
 .no_up:
+	ld a,(input_bits)
+	ld b,a
 	bit 2,b				; down
 	jr z,.no_down
 	ld a,(player_y)
-	cp 159				; art bottom must stay on row 179
+	cp 168				; rendered art bottom stays within the playfield
 	jr nc,.no_down
 	add a,2
+	ld (player_test_y),a
+	sub 10				; local Layer-2 row of the candidate bottom edge
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.down_move
+	ld a,1
+	ld (slide_active),a
+.down_move:
+	ld a,(player_y)
+	add a,2
 	ld (player_y),a
+	ld a,(player_y)
+	sub 20
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.no_down
+	ld a,(shield)
+	or a
+	jr nz,.no_down
+	call player_died
+	ret
 .no_down:
+	ld a,(input_bits)
+	ld b,a
 	bit 1,b				; left
 	jr z,.no_left
 	ld hl,(player_x)
@@ -646,8 +819,32 @@ move_player:
 	or h
 	jr z,.no_left			; already at the left edge
 	dec hl
+	ld (player_test_x),hl
+	ld a,(player_y)
+	sub 30
+	ld c,a
+	call terrain_test_xedge
+	jr nc,.left_move
+	ld a,1
+	ld (slide_active),a
+.left_move:
+	ld hl,(player_x)
+	dec hl
 	ld (player_x),hl
+	ld a,(player_y)
+	sub 20
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.no_left
+	ld a,(shield)
+	or a
+	jr nz,.no_left
+	call player_died
+	ret
 .no_left:
+	ld a,(input_bits)
+	ld b,a
 	bit 0,b				; right
 	jr z,.no_right
 	ld hl,(player_x)
@@ -658,9 +855,67 @@ move_player:
 	cp 40				; stop at 296 = #128
 	jr nc,.no_right
 .x_ok:
+	ld hl,(player_x)
+	inc hl
+	ld (player_test_x),hl
+	ld de,23
+	add hl,de			; candidate rightmost sprite pixel
+	ld a,(player_y)
+	sub 30
+	ld c,a
+	call terrain_test_xedge
+	jr nc,.right_move
+	ld a,1
+	ld (slide_active),a
+.right_move:
+	ld hl,(player_x)
 	inc hl
 	ld (player_x),hl
+	ld a,(player_y)
+	sub 20
+	ld c,a
+	ld hl,(player_x)
+	call terrain_test_yedge
+	jr nc,.no_right
+	ld a,(shield)
+	or a
+	jr nz,.no_right
+	call player_died
+	ret
 .no_right:
+	ld a,(slide_active)
+	or a
+	ret nz
+	; Keep grinding while any edge touches terrain, even without pushing into it.
+	ld hl,(player_x)
+	ld a,(player_y)
+	sub 30
+	ld c,a
+	call terrain_test_yedge
+	jr c,.set_slide
+	ld hl,(player_x)
+	ld a,(player_y)
+	sub 10
+	ld c,a
+	call terrain_test_yedge
+	jr c,.set_slide
+	ld hl,(player_x)
+	ld a,(player_y)
+	sub 30
+	ld c,a
+	call terrain_test_xedge
+	jr c,.set_slide
+	ld hl,(player_x)
+	ld de,23
+	add hl,de
+	ld a,(player_y)
+	sub 30
+	ld c,a
+	call terrain_test_xedge
+	ret nc
+.set_slide:
+	ld a,1
+	ld (slide_active),a
 	ret
 
 ; ---------------------------------------------------------------------------
@@ -668,7 +923,45 @@ move_player:
 ; matching the CPC game) and commit the sprite table once per frame.
 ; ---------------------------------------------------------------------------
 player_tick:
+	ld a,(shield)
+	bit 7,a
+	jr z,.not_game_over
+	; Game-over countdown: keep player hidden.
+	ld a,(player_frame)
+	ld b,0
+	jp set_frame_sprites
+.not_game_over:
+	or a
+	jr z,.active
+	; Post-hit invulnerability: keep ship hidden until protection ends.
+	ld a,(player_frame)
+	ld b,0
+	jp set_frame_sprites
+.active:
 	call move_player
+	ld a,(shield)
+	or a
+	jr nz,.dead
+	ld a,(slide_active)
+	or a
+	jr z,.no_slide_score
+	ld hl,score
+	ld a,1
+	call add_score
+.no_slide_score:
+	; If the map scrolled into the player's centre, terrain contact kills.
+	ld hl,(player_x)
+	ld a,(player_y)
+	sub 20				; middle row in the local Layer-2 playfield
+	ld c,a
+	call terrain_test_yedge
+	jr nc,.background_safe
+	call player_died
+.dead:
+	ld a,(player_frame)
+	ld b,0
+	jp set_frame_sprites
+.background_safe:
 	ld a,(anim_cnt)
 	inc a
 	cp 4
@@ -687,17 +980,98 @@ player_tick:
 	ld a,(old_frame)
 	ld b,0
 	call set_frame_sprites
-	ld a,(player_frame)
-	ld b,#04
-	call set_frame_sprites
-	jr .done
+	jr .show
 .no_anim:
 	ld (anim_cnt),a
+.show:
+	call sync_player_art
 	ld a,(player_frame)
 	ld b,#04
-	call set_frame_sprites
-.done:
+	jp set_frame_sprites
+
+; Grind frames share pattern IDs 0..27 with the normal player. Track which
+; frame slots currently contain grind art and swap only the displayed frame.
+sync_player_art:
+	ld a,(player_frame)
+	ld e,a
+	ld d,0
+	ld hl,player_frame_bits
+	add hl,de
+	ld a,(hl)
+	ld (player_frame_bit),a
+	ld b,a
+	ld a,(grind_frame_mask)
+	and b
+	jr z,.normal_slot
+	ld a,(slide_active)
+	or a
+	ret nz				; grind frame is already resident
+	jr .normal_source
+.normal_slot:
+	ld a,(slide_active)
+	or a
+	ret z				; normal frame is already resident
+	ld hl,player_grind_patterns
+	jr .source
+.normal_source:
+	ld hl,player_patterns
+.source:
+	ld a,(player_frame)
+	add a,a
+	add a,h
+	ld h,a				; 512 bytes per CPC frame
+	ld a,(player_frame)
+	add a,a
+	add a,a
+	ld (player_upload_index),a
+	ld bc,#7FFD
+	ld a,PAGE3_VALUE
+	out (c),a
+	ld d,4
+.quadrant:
+	ld a,(player_upload_index)
+	ld bc,#215B
+	out (c),a
+	ld bc,#265B
+	xor a
+	out (c),a
+	ld bc,#255B
+	ld e,128
+.byte:
+	ld a,(hl)
+	out (c),a
+	inc hl
+	dec e
+	jr nz,.byte
+	ld a,(player_upload_index)
+	inc a
+	ld (player_upload_index),a
+	dec d
+	jr nz,.quadrant
+	ld a,(slide_active)
+	or a
+	jr z,.clear_grind_bit
+	ld a,(grind_frame_mask)
+	ld b,a
+	ld a,(player_frame_bit)
+	or b
+	ld (grind_frame_mask),a
+	jr .restore_bank
+.clear_grind_bit:
+	ld a,(player_frame_bit)
+	cpl
+	ld b,a
+	ld a,(grind_frame_mask)
+	and b
+	ld (grind_frame_mask),a
+.restore_bank:
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
 	ret
+
+player_frame_bits:
+	db 1,2,4,8,16,32,64
 
 ; ---------------------------------------------------------------------------
 ; Latch the sprite register file (pattern, X, Y, ATTR of all 64 sprites) on
@@ -749,10 +1123,12 @@ set_frame_sprites:
 	and 2
 	jr z,.y_base
 	ld a,(player_y)
+	sub SPRITE_Y_OFFSET
 	add a,16
 	jr .y_done
 .y_base:
 	ld a,(player_y)
+	sub SPRITE_Y_OFFSET
 .y_done:
 	ld bc,#235B
 	out (c),a			; Y low
@@ -776,18 +1152,17 @@ set_frame_sprites:
 ;   +4  rocker
 ;   +5  timer reset point
 ;   +6  sprite ID
-;   +7  shield (unused until collisions exist)
+;   +7  shield
 ;   +8  movement timer (+2 per 25 Hz tick, as the CPC does for 25 Hz)
 ;   +9  art index into ENEMY_BASE_FRAMES (#FF = no art for this ID)
-;   +10 upload state: next quadrant to load, 4 = ready, 5 = no art
+;   +10 upload state: 0 = pending, 4 = ready, 5 = no base art
 ;   +11 pattern block = 28 + slot*4 (four sprite patterns per slot)
 ;   +12 non-zero while the slot's four quadrants are visible
+;   +13 explosion age (1..20), +14 requested frame, +15 hit flash
 ;
 ; Sprite art is loaded per slot from the base frame of its sprite ID, one
-; 128-byte quadrant per interrupt, while the slot is hidden.  The six slots
-; therefore show six different enemies with correct art and no animation;
-; per-ID animation frames need the spare pattern blocks (52..63) and are a
-; later step.
+; 512-byte frame per interrupt, while the slot is hidden.  The six slots
+; therefore show six different enemies. Explosions reuse the same slots.
 ; ---------------------------------------------------------------------------
 
 ; Initialise the six slot records: all free, blocks 28, 32, ... 48.
@@ -810,37 +1185,55 @@ init_enemy_slots:
 	ld (ix+8),a
 	dec a
 	ld (ix+9),a			; no art yet
-	ld (ix+10),a			; upload state 5
+	ld (ix+10),5
 	ld a,c
 	ld (ix+11),a
 	add a,4
 	ld c,a
 	xor a
 	ld (ix+12),a			; hidden
+	ld (ix+13),a
+	ld (ix+15),a
 	add ix,de
 	djnz .loop
 	ret
 
 ; ---------------------------------------------------------------------------
-; 25 Hz game tick: waves, enemy movement, drawing.  The CPC main loop runs at
-; 25 Hz, so the wave delay and the movement timer advance once per two
-; interrupts.
+; 25 Hz game tick: waves, enemy movement, drawing. The map scroll advances two
+; ZX pixels in these two 50 Hz interrupts (= one CPC pixel per game tick).
+; Enemy paths use only the wave-record deltas/timers, never player input or X/Y.
 ; ---------------------------------------------------------------------------
 game_tick_25:
 	ld a,(game_div)
 	xor 1
 	ld (game_div),a
-	ret nz
-	call process_wave
+	jp nz,enemy_upload_step
 	call move_enemies
+	call combat_tick
+	ld a,(shield)
+	bit 7,a
+	jr z,.alive
+	xor a
+	ld (slide_active),a
+	call remove_shot
+	call draw_laser
+	ld hl,(ring_x)
+	inc hl
+	call draw_stars
+	jp enemy_upload_step
+.alive:
+	call draw_laser
 	call draw_enemies
-	ret
+	call enemy_upload_step
+	ld hl,(ring_x)
+	inc hl
+	jp draw_stars
 
 ; ---------------------------------------------------------------------------
 ; Spawn enemies from the wave list.  WaveDelay counts down in 25 Hz ticks; at
 ; zero the next entry is spawned and the pointer advances to that entry's wait
 ; byte.  A wait of zero spawns the following entry in the same tick.  X = #FE
-; marks the end of the list (the demo covers waves 1..4 and then loops).
+; marks the end of the full CPC list (the demo restarts after the marker).
 ; ---------------------------------------------------------------------------
 process_wave:
 	ld a,(wave_delay)
@@ -929,45 +1322,76 @@ find_free_slot:
 	ret
 
 ; Input: A = sprite ID, IX = slot.  Stores the ID, clears the movement timer
-; and starts loading the base frame of that ID into the slot's patterns.
+; and starts loading animation phase 0 of that ID into the slot's patterns.
+; Wave data uses IDs 0..15 (CPC SpriteLookup order) -> frames 0..15.
 setup_enemy:
 	ld (ix+6),a
 	push af
 	xor a
 	ld (ix+8),a			; movement timer
+	ld (ix+13),a
+	ld (ix+14),a			; animation phase (0/1) for normal enemies
+	ld (ix+15),a
 	pop af
-	ld e,a
-	ld d,0
-	push hl
-	ld hl,id_art_index
-	add hl,de
-	ld a,(hl)
-	pop hl
-	ld (ix+9),a			; art index, or #FF when unsupported
-	cp #FF
-	jr z,.no_art
+	cp 16
+	jr nc,.no_art
+	ld (ix+9),a			; art index 0..15
 	xor a
-	ld (ix+10),a			; upload quadrant 0 next
+	ld (ix+10),a			; upload pending
 	ret
 .no_art:
+	ld a,#FF
+	ld (ix+9),a
 	ld a,5
 	ld (ix+10),a
 	ret
 
 ; ---------------------------------------------------------------------------
-; Move every active enemy.  The CPC increments the movement timer twice per
-; 25 Hz frame, resets it when it passes the reset point, then uses move 2 if
-; the rocker value is below the timer, move 1 otherwise.  X steps by
+; Move every active enemy using only its precomputed wave-record values.
+; The CPC increments the movement timer twice per 25 Hz frame, resets it when
+; it passes the reset point, then uses move 2 if the rocker is below the timer,
+; move 1 otherwise. X steps by
 ; (move & 7) - 2 CPC byte columns, Y by (move >> 3) - 8 raster rows.  Leaving
 ; the CPC bounds X 11..101 / Y 2..191 frees the slot.
+; Normal enemies toggle a 2-frame animation phase every 4 game ticks (12.5 Hz).
 ; ---------------------------------------------------------------------------
 move_enemies:
+	ld a,(enemy_anim_tick)
+	inc a
+	ld (enemy_anim_tick),a
+	and 7
+	ld a,0
+	jr nz,.no_anim_tick
+	inc a
+.no_anim_tick:
+	ld (enemy_anim_change),a
 	ld ix,enemy_slots
 	ld de,16
 	ld b,6
 .loop:
 	bit 7,(ix+0)
-	jr nz,.next
+	jp nz,.next
+	ld (ix+15),0
+	ld a,(ix+13)
+	or a
+	jr z,.moving
+	cp 20
+	jr nc,.remove
+	srl a
+	ld (ix+14),a
+	inc (ix+13)
+	jr .next_move
+.moving:
+	ld a,(enemy_anim_change)
+	or a
+	jr z,.next_move
+	ld a,(ix+14)
+	xor 1
+	ld (ix+14),a
+	ld a,3				; request upload of the other phase
+	ld (ix+10),a
+	; keep old frame visible while the new phase uploads
+.next_move:
 	ld a,(ix+8)
 	add a,2
 	ld (ix+8),a
@@ -1011,22 +1435,25 @@ move_enemies:
 	jr .next
 .remove:
 	xor a
+	ld (ix+13),a
+	ld (ix+10),5
 	ld (ix+1),a			; Y = 0
 	ld a,128
 	ld (ix+0),a			; X = 128: slot free
 .next:
 	add ix,de
-	djnz .loop
+	dec b
+	jp nz,.loop
 	ret
 
 ; ---------------------------------------------------------------------------
 ; Draw or hide all six slots.  Enemy X is a CPC byte column, so the ZX
-; position is (X - 16) * 4 as a signed 9-bit value: 0..319 is on screen and
+; position is (X - 16) * 4 modulo 512: 0..319 is on screen and
 ; clipped by the sprite layer at both edges, negative values (-20..-4 = 492..508)
 ; show the right-hand part of the art clipped at the left edge, and 320..340 is
-; off the right edge (hidden).  Y is
-; the CPC raster row plus 20, because the streamed playfield starts at
-; viewport row 20.  A slot that is free, still loading art or off screen has
+; off the right edge (hidden). Wave Y stays in CPC coordinates; hardware Y is
+; shifted upward by SPRITE_Y_OFFSET. Movement/collision keep original values.
+; A slot that is free, still loading art or off screen has
 ; its four quadrants made invisible.
 ; ---------------------------------------------------------------------------
 draw_enemies:
@@ -1039,15 +1466,31 @@ draw_enemies:
 	ld de,16
 	add ix,de
 	djnz .loop
+	call update_panel
 	ret
 
 draw_enemy_slot:
+	bit 0,(ix+15)
+	jp nz,.hide_slot
 	bit 7,(ix+0)
 	jp nz,.hide_slot
 	ld a,(ix+10)
 	cp 4
-	jp nz,.hide_slot
-	; Sprite X is 9-bit signed: d*4 in 0..319 is on screen (d = X_cpc - 16,
+	jr z,.art_ready
+	cp 3
+	jp nz,.hide_slot		; no art / first-frame still loading
+	ld a,(ix+12)
+	or a
+	jp z,.hide_slot			; never shown: wait for first full upload
+	jr .draw_visible		; phase swap: keep old frame visible
+.art_ready:
+	ld a,(ix+12)
+	or a
+	jr nz,.draw_visible
+	ld (ix+12),1			; first frame ready; show on next refresh
+	jp .hide_slot
+.draw_visible:
+	; Sprite X wraps at 512: d*4 in 0..319 is on screen (d = X_cpc - 16,
 	; 0..85), negative d (11..15, i.e. -20..-4) becomes 492..508 = -20..-4
 	; modulo 512, so the right-hand part of the art is clipped at the left
 	; edge by the sprite layer.  320..340 (X_cpc 96..101) is off the right.
@@ -1072,7 +1515,7 @@ draw_enemy_slot:
 .x_ok:
 	ld (enemy_px),hl
 	ld a,(ix+1)
-	add a,20
+	sub SPRITE_Y_OFFSET
 	ld (enemy_y),a
 	xor a
 	ld (enemy_q),a
@@ -1144,92 +1587,77 @@ draw_enemy_slot:
 	ret
 
 ; ---------------------------------------------------------------------------
-; Load one quadrant (128 bytes) of pending enemy art per interrupt.  The slot
-; stays hidden until all four quadrants are in place, so pattern RAM is only
-; written while nothing shows it.  128 bytes cost about 5.2k T states, which
-; fits the spare time of one 50 Hz interrupt.
+; Upload at most one complete frame per interrupt. Newly spawned enemies
+; can appear on the spawn tick instead of moving during four partial uploads.
 ; ---------------------------------------------------------------------------
 enemy_upload_step:
-	ld ix,enemy_slots
+	ld ix,(upload_cursor)
 	ld b,6
 .scan:
+	push ix
+	pop hl
+	ld de,16
+	add hl,de			; next slot address
+	push hl
+	ld de,enemy_slots+96
+	or a
+	sbc hl,de
+	pop hl				; restore candidate next slot; flags are preserved
+	jr c,.nowrap
+	ld hl,enemy_slots
+.nowrap:
+	ld (upload_cursor),hl
+	ld a,(ix+13)
+	or a
+	jr z,.normal
+	ld a,(ix+14)
+	cp (ix+9)
+	jp nz,upload_explosion
+	jr .next
+.normal:
 	ld a,(ix+10)
 	cp 4
 	jr nc,.next			; ready (4) or no art (5)
-	call upload_quadrant
+	ld a,(ix+9)			; art index 0..15
+	add a,a
+	ld h,a				; 512-byte frame stride in the high byte
+	ld l,0
+	ld a,(ix+14)			; animation phase 0/1
+	or a
+	jr z,.phase0
+	ld bc,#7FFD
+	ld a,PAGE6_VALUE		; phase 1 lives in bank 6's #C000 window
+	out (c),a
+	ld a,h
+	add a,#C0
+	ld h,a
+	jr .frame_ready
+.phase0:
+	ld a,h
+	add a,high ENEMY_BASE_FRAMES
+	ld h,a
+.frame_ready:
+	call upload_frame
+	ld bc,#7FFD
+	ld a,PAGE0_VALUE
+	out (c),a
 	ret
 .next:
-	ld de,16
-	add ix,de
+	ld ix,(upload_cursor)
 	djnz .scan
 	ret
 
-; Input: IX = slot.  Copies quadrant (IX+10) of art frame (IX+9) into pattern
-; (IX+11) + quadrant of the sprite pattern RAM.
-upload_quadrant:
-	ld a,(ix+11)
-	add a,(ix+10)
-	ld bc,#215B
-	out (c),a			; sprite/pattern index
-	ld bc,#265B
-	xor a
-	out (c),a			; pattern byte offset 0
-	; Source = ENEMY_BASE_FRAMES + (art*4 + quadrant) * 128
-	ld a,(ix+9)
-	add a,a
-	add a,a
-	add a,(ix+10)
-	ld l,a
-	ld h,0
-	add hl,hl
-	add hl,hl
-	add hl,hl
-	add hl,hl
-	add hl,hl
-	add hl,hl
-	add hl,hl
-	ld de,ENEMY_BASE_FRAMES
-	add hl,de
-	; B is part of the port address, so count bytes in D.
-	ld c,#5B
-	ld b,#25
-	ld d,128
-.copy:
-	ld a,(hl)
-	out (c),a
-	inc hl
-	dec d
-	jr nz,.copy
-	inc (ix+10)
-	ret
+	include "Combat.asm"
 
 ; ---------------------------------------------------------------------------
-; Waves 1..4 of the original CPC wave list (9 bytes per enemy: X, Y, move 1,
-; move 2, rocker, timer reset, sprite ID, shield, wait to next enemy in 25 Hz
-; ticks).  ID 9 and ID 4 appear in wave 1, ID 1 in wave 2, ID 2 in wave 3 and
-; ID 5 in wave 4; all five have art in the page-5 frame bank.  The list ends
-; with the CPC end-of-game marker and is then replayed.
+; Full CPC wave list (201 entries and two end-marker records).
+; Original ends with 254 bytes = game won.
+; In this build the marker restarts the list.
 ; ---------------------------------------------------------------------------
 wave_data:
-	defb 94,102,65,65,32,0,9,3,8		; wave 1
-	defb 94,70,65,33,80,96,4,3,0
-	defb 94,134,65,97,80,96,4,3,8
-	defb 94,102,65,65,32,0,9,3,72
-	defb 94,102,65,97,80,96,1,5,8		; wave 2
-	defb 94,102,65,97,80,96,1,5,32
-	defb 94,102,64,64,80,96,2,3,8		; wave 3
-	defb 94,102,64,64,80,96,2,3,8
-	defb 94,102,64,64,80,96,2,3,16
-	defb 94,78,65,65,128,0,5,5,12		; wave 4
-	defb 94,102,65,65,128,0,5,5,12
-	defb 94,126,65,65,128,0,5,5,32
-	defb #FE,0,0,0,0,0,0,0,0		; end of the demo list
+	include "wave_full.asmdata"
 
-; Sprite ID -> base-frame index in ENEMY_BASE_FRAMES (0..4), #FF = no art.
-;   0 = ID 1 (frame 19), 1 = ID 2 (24), 2 = ID 4 (34), 3 = ID 5 (40),
-;   4 = ID 9 (65).
-id_art_index:
-	db #FF, 0, 1, #FF, 2, 3, #FF, #FF, #FF, 4, #FF, #FF, #FF, #FF, #FF, #FF, #FF
+; Sprite IDs 0..15 map directly to base-frame indices 0..15.
 
 ; hist_count = 0/1/2 limits how many previous columns exist.
 write_hidden_columns:
@@ -1302,6 +1730,155 @@ build_column:
 	jr nz,.char_row
 	ret
 
+; Store every second raster row in a 1bpp circular terrain shadow.
+; One column uses 10 bytes (80 samples); non-zero Layer-2 pixels are solid.
+build_collision_column:
+	ld hl,(ring_x)
+	add hl,hl
+					; x * 2
+	push hl
+	add hl,hl
+	add hl,hl			; x * 8
+	pop de				; x * 2
+	add hl,de			; x * 10
+	ld de,terrain_shadow
+	add hl,de
+	push hl
+	pop ix
+	ld hl,(cur_buf)
+	ld c,10
+.group:
+	ld d,0
+	ld e,1
+	ld b,8
+.pixel:
+	ld a,(hl)
+	inc hl
+	inc hl				; sample at 2-raster-row intervals
+	or a
+	jr z,.empty_pixel
+	ld a,d
+	or e
+	ld d,a
+.empty_pixel:
+	sla e
+	djnz .pixel
+	ld (ix+0),d
+	inc ix
+	dec c
+	jr nz,.group
+	ret
+
+; Input HL = screen X, C = logical playfield row. Return C if solid.
+; ring_x is the currently displayed scroll offset, in ZX pixels.
+terrain_hit:
+	ld a,c
+	cp 160
+	jr nc,.empty
+	ld de,(ring_x)
+	add hl,de
+	ld de,320
+	or a
+	sbc hl,de
+	jr nc,.x_ready
+	add hl,de
+.x_ready:
+	; Address = terrain_shadow + (physical X * 10) + (row / 16).
+	push hl
+	add hl,hl
+					; x * 2
+	push hl
+	add hl,hl
+	add hl,hl			; x * 8
+	pop de
+	add hl,de			; x * 10
+	ld de,terrain_shadow
+	add hl,de
+	pop de
+	ld a,c
+	srl a
+	srl a
+	srl a
+	srl a
+	ld e,a
+	ld d,0
+	add hl,de
+	ld a,(hl)
+	ld d,a
+	ld a,c
+	srl a
+	and 7
+	ld b,a
+	ld c,1
+	ld a,b
+	or a
+	jr z,.mask_ready
+.shift:
+	sla c
+	djnz .shift
+.mask_ready:
+	ld a,d
+	and c
+	jr z,.empty
+	scf
+	ret
+.empty:
+	or a
+	ret
+
+; Input HL = left X, C = logical row. Probe 5 points across the leading edge.
+terrain_test_yedge:
+	ld (terrain_probe_x),hl
+	ld a,c
+	ld (terrain_probe_y),a
+	ld a,5
+	ld (terrain_probe_count),a
+.x_loop:
+	ld hl,(terrain_probe_x)
+	ld a,(terrain_probe_y)
+	ld c,a
+	call terrain_hit
+	ret c
+	ld a,(terrain_probe_count)
+	dec a
+	ld (terrain_probe_count),a
+	jr z,.clear
+	ld hl,(terrain_probe_x)
+	cp 1
+	ld de,6
+	jr nz,.step
+	ld de,5				; finish at rightmost pixel, X + 23
+.step:
+	add hl,de
+	ld (terrain_probe_x),hl
+	jr nz,.x_loop
+.clear:
+	or a
+	ret
+
+; Input HL = edge X, C = top row. Probe top, centre, and bottom sections.
+terrain_test_xedge:
+	ld (terrain_probe_x),hl
+	ld a,c
+	ld (terrain_probe_y),a
+	ld a,5
+	ld (terrain_probe_count),a
+.y_loop:
+	ld hl,(terrain_probe_x)
+	ld a,(terrain_probe_y)
+	ld c,a
+	call terrain_hit
+	ret c
+	ld a,(terrain_probe_y)
+	add a,5
+	ld (terrain_probe_y),a
+	ld a,(terrain_probe_count)
+	dec a
+	ld (terrain_probe_count),a
+	jr nz,.y_loop
+	or a
+	ret
+
 ; ---------------------------------------------------------------------------
 ; Write a 160-row column buffer into the current capture-target screen.
 ; write_column_buf1: 1 ZX pixel wide (slot 0..319).
@@ -1311,37 +1888,40 @@ build_column:
 ; Capture page resets to page 0 and advances on every 16 KB boundary.
 ; ---------------------------------------------------------------------------
 write_column_buf1:
-	ld de,320			; distance to next raster row
 	ld a,(ctrl_base)
 	ld (l2_ctrl),a
 	ld bc,#105B
 	out (c),a
-	ld b,160
+	ex de,hl
+	push ix
+	pop hl
+	ld bc,320
+	ld a,10
 .row_loop:
-	ld a,(hl)
-	inc hl
-	ld (ix+0),a
-	add ix,de
-	; A row can start at #FFFF; +320 then wraps the 16-bit address below
-	; #C000 (new page offset 0..319), while addresses inside the capture
-	; window are always #C000..#FFFF.
-	ld a,ixh
-	cp #C0
-	jr c,.page_wrap
-.row_after_wrap:
-	djnz .row_loop
+	push af
+	; Carry from the stride detects #FFFF -> next capture page.
+	dup 16
+	ld a,(de)
+	inc de
+	ld (hl),a
+	add hl,bc
+	call c,.page_wrap
+	edup
+	pop af
+	dec a
+	jr nz,.row_loop
 	ret
 .page_wrap:
 	push bc
-	ld bc,#C000
-	add ix,bc
+	set 7,h
+	set 6,h
 	ld a,(l2_ctrl)
 	add a,#20			; next 16 KB capture page
 	ld (l2_ctrl),a
 	ld bc,#105B
 	out (c),a
 	pop bc
-	jr .row_after_wrap
+	ret
 
 write_column_buf2:
 	ld de,320			; distance to next raster row
@@ -1452,7 +2032,6 @@ l2_mode_val:	db #61
 disp_scr:	db 0
 target_scr:	db 0
 hist_count:	db 0
-cur_c:		db 0
 zx_c:		db 0
 char_x:		db 0
 pat_off:	db 0
@@ -1469,13 +2048,36 @@ spr_frame:	db 0
 spr_attr:	db 0
 spr_base:	db 0
 spr_attr_q:	db 0
+star_phase:	db 0
+slide_active:	db 0
+grind_frame_mask:	db 0
+player_frame_bit:	db 0
+player_upload_index:	db 0
+panel_score_dirty: db 1
+panel_lives_dirty: db 1
+shield:		db 0
+lives:		db 3
+score:		db 0,0,0
+high_score:	db 45,23,1	; CPC default 012345, stored low/mid/high base-100
+ship_x:		db 0
+ship_y:		db 0
+fine_x:		db 0
+bullet_x:	db 192
+bullet_y:	db 0
+bullet_fine:	db 0
+held:		db 0
+pressed:	db 0
+
 ; Wave engine state: six 16-byte enemy slot records (see the wave engine
 ; comment block) plus the wave pointer, delay and 25 Hz divider.
 enemy_slots:	ds 96
+upload_cursor:	dw enemy_slots
 wave_ptr:	dw wave_data
 wave_delay:	db 1
 game_div:	db 0
 enemy_move:	db 0
+enemy_anim_tick: db 0
+enemy_anim_change: db 0
 enemy_px:	dw 0
 enemy_y:	db 0
 enemy_q:	db 0
@@ -1485,6 +2087,11 @@ char_table:	ds 20
 col_buf0:	ds 160
 col_buf1:	ds 160
 col_buf2:	ds 160
+terrain_probe_x:	dw 0
+terrain_probe_y:	db 0
+terrain_probe_count: db 0
+player_test_x:	dw 0
+player_test_y:	db 0
 ; Capture ctrl0 base for screens 0..3: display enabled, capture enabled,
 ; level 1, page 0, bit1 = capture screen MSB.
 ctrl_stream_table:
@@ -1494,27 +2101,12 @@ ctrl_stream_table:
 mode_stream_table:
 	db #21, #69, #31, #79
 
-; ---------------------------------------------------------------------------
-; Read-only data used during streaming (below #C000).  The 256-tile character
-; ID table lives in the page-5 block at TILE_CHAR_IDS (#6A00) to keep this
-; section inside #8000..#BFFF; see GameData.asm.
-; ---------------------------------------------------------------------------
-game_palette:
-	incbin "build/assets/game_palette_rrrgggbb.bin"
-; 256 characters x 4 CPC pixel columns x 8 raster rows, RRRGGGBB bytes.
-char_pixels:
-	incbin "build/assets/char_pixels_8bpp.bin"
-; 294 map columns x 5 tile IDs.
-level_map:
-	incbin "build/assets/level_map_columns_5tiles.bin"
-level_map_end:
+; 320 columns x 80 samples, 1 bit per 2 raster rows. Updated while streaming.
+terrain_shadow:
+	ds 3200,0
 
-; ---------------------------------------------------------------------------
-; Upload-only data (read before the Layer-2 capture starts).
-; ---------------------------------------------------------------------------
-panel_patterns:
-	incbin "build/assets/panel_patterns_4bpp.bin"
-panel_map:
-	incbin "build/assets/panel_map_40x30.bin"
-player_patterns:
-	incbin "build/assets/player_frames_hw_4sprite.bin"
+; Main image, including wave data and mutable state, must fit in fixed bank 2.
+main_image_end:
+	assert $ < #C000
+
+

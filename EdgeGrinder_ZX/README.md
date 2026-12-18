@@ -84,6 +84,8 @@ and writes to `build\assets\`:
   each 12x21 Mode-0 frame expanded to 24x21 pixels and split into four
   transparent 16x16 hardware patterns (512 bytes per frame).
 - `enemy_demo_patterns.bin` -- nine selected frames in the demo pattern order.
+- `enemy_wave_frames_all.bin` -- sixteen base frames in CPC wave-data sprite ID order 0..15 (`SpriteLookup` frames 19, 24, 30, 34, 40, 46, 52, 58, 65, 71, 77, 85, 93, 101, 107, 113).
+- `enemy_wave_phase0.bin` / `enemy_wave_phase1.bin` -- each ID's base frame and the following CPC animation frame (8192 bytes each). Phase 0 is staged for fixed bank 5; phase 1 is loaded into bank 6.
 - `enemy_frames_preview.png` -- the whole bank decoded with the CPC palette.
 
 A stored frame has ten raster-row pairs, each pair written bottom row first
@@ -138,20 +140,60 @@ vblank (`#1F5B`), so the visible picture never changes mid-frame. Simulated
 viewport checks pass for 480 steps (25 fps / 2 px) and 960 steps (50 Hz / 1 px),
 including all 16 KB page crossings.
 
-`assets_demo_game.tap` adds player control, player animation and the enemy wave
-engine to the 50 Hz streamer. It is a two-block build: the code goes to `#8000`
-and the page-5 data (enemy base frames, tile character IDs) to `#6000`.
+`assets_demo_game.tap` adds player control, stars, animated enemy waves and combat
+to the 50 Hz streamer. BASIC loads code into bank 2 through its `#C000` alias,
+renderer tables into bank 1, upload assets into bank 3, stages explosions and
+enemy phase 0 in bank 4 for post-BASIC copying into fixed bank 5, and loads enemy
+phase 1 directly into bank 6.
 
 ```powershell
-& ..\External\ESCR-Test\sjasmplus.exe --raw=build\game_data.bin GameData.asm
+powershell -ExecutionPolicy Bypass -File .\Tools\Convert-CpcPlayerSprites.ps1
+powershell -ExecutionPolicy Bypass -File .\Tools\Convert-CpcEnemySprites.ps1
+powershell -ExecutionPolicy Bypass -File .\Tools\Convert-CpcPanelDynamics.ps1
+& ..\External\ESCR-Test\sjasmplus.exe --raw=build\game_data.bin --sym=build\game_data.sym GameData.asm
+& ..\External\ESCR-Test\sjasmplus.exe --raw=build\enemy_data.bin --sym=build\enemy_data.sym EnemyData.asm
 & ..\External\ESCR-Test\sjasmplus.exe --raw=assets_demo_game.bin --sym=assets_demo_game.sym AssetsDemo_Game.asm
-powershell -ExecutionPolicy Bypass -File .\build_tap.ps1 -Bin assets_demo_game.bin -Tap assets_demo_game.tap -Bin2 build\game_data.bin -Addr2 24576
+powershell -ExecutionPolicy Bypass -File .\Tools\Build-GameLoadBlocks.ps1
+powershell -ExecutionPolicy Bypass -File .\build_tap.ps1 -Bin assets_demo_game.bin -Tap assets_demo_game.tap -Bin2 build\game_tables.bin -Addr2 49152 -Page2 17 -Bin3 build\game_uploads.bin -Addr3 49152 -Page3 19 -Bin4 build\game_art_stage.bin -Addr4 49152 -Page4 20 -Bin5 build\game_enemy_phase1.bin -Addr5 49152 -Page5 22 -MainAddr 49152 -MainPage 18 -FinalPage 16
 ```
 
-With a second block the loader runs `CLEAR 24575`, then `LOAD "" CODE` twice; the
-data block (`#6000..#79FF`) sits above BASIC's new RAMTOP and below the machine
-stack at `#7F00`, and `#4000..#7FFF` is bank 5, which stays mapped while Layer-2
-capture is enabled.
+The BASIC loader uses `CLEAR 24575` and follows this sequence:
+
+The TAP builder encodes `OUT` with the 128K BASIC token `#DF` (`#D3` is `OPEN #`).
+
+```basic
+10 CLEAR 24575
+20 OUT 32765,17
+30 LOAD "" CODE 49152
+40 OUT 32765,19
+50 LOAD "" CODE 49152
+60 OUT 32765,20
+70 LOAD "" CODE 49152
+80 OUT 32765,22
+90 LOAD "" CODE 49152
+100 OUT 32765,18
+110 LOAD "" CODE 49152
+120 OUT 32765,16
+130 RANDOMIZE USR 32768
+```
+
+The 128K paging values keep ROM 1 selected while BASIC is running. Bank 2 is
+loaded at `#C000`, which is the same physical RAM as its fixed `#8000` window;
+the game code and variables fit below `#C000`. Banks 1 and 3 hold the runtime
+map tables and upload-only art. Bank 4 holds a staging block for explosions and
+enemy phase 0; bank 6 holds enemy phase 1. No BASIC load writes to page 5, so
+its ULA bitmap and system variables at `#5B00..#5FFF` remain untouched during
+loading.
+
+After BASIC exits, startup disables capture and copies the staged art from bank 4
+to fixed page-5 addresses `#4000` (explosions) and `#6000` (enemy phase 0). The
+two copies are separate so `#5400..#5A3F` (terrain/star history), `#5BFF` (IM2
+vector) and `#5FF0` (stack) are not overwritten. At runtime, code pages bank 1
+only while reading renderer tables, then restores bank 0 before Layer-2 capture
+writes through `#C000`. It similarly pages bank 3 while updating panel digits,
+and pages bank 6 only while uploading an enemy phase-1 frame. Explosions and
+enemy phase 0 remain directly accessible in fixed bank 5. The temporary
+`EI/RET` handler stays in fixed bank 2 below `#C000`.
 
 The player uses the original CPC movement rates converted to 50 Hz: 1 ZX pixel
 per interrupt horizontally (the CPC moves 1 CPC pixel per 25 Hz frame, i.e. two
@@ -160,9 +202,9 @@ The seven original CPC frames animate every fourth interrupt (12.5 Hz). All 28
 player patterns are uploaded once; each frame is shown by positioning its four
 quadrants and setting their visible bit, then committing the sprite table with
 `#2B5B`. Enemy patterns start at 28: each of the six CPC enemy slots owns four
-patterns (28 + slot*4), 52..63 stay free. Input is Kempston (`#1F`), QAOP +
+patterns (28 + slot*4), 52..53 hold the laser and 54..63 the stars. Input is Kempston (`#1F`), QAOP +
 Space, or the Sinclair 1 key set (`6` left, `7` right, `8` down, `9` up, `0`
-fire); the current build uses movement only, fire is read but not yet used. The
+fire). Release fire between shots; only one laser can be active. The
 24×21 player art is kept inside the 320×160 playfield and the ship may cross the
 whole 320-pixel field (X 0..296), matching the Scorpion GMX version of the game.
 
@@ -174,31 +216,42 @@ whole 320-pixel field (X 0..296), matching the Scorpion GMX version of the game.
 state, pattern block, visible flag). A slot is free when X has bit 7 set, exactly
 like the CPC `cp a,128`.
 
-- `process_wave` runs at 25 Hz. `WaveDelay` starts at 1, so the first enemy
-  appears on the first game tick. When the delay reaches zero the next wave entry
+- All three playfields start black. The first map column is blank (32 ZX
+  pixels), so the player, ten stars and panel appear before terrain enters
+  from the right. Stars use CPC positions and two green pens; terrain masks
+  them using ten rows of samples in disabled ULA RAM (`#5400..#5A3F`).
+- `process_wave` runs at 25 Hz. The CPC `WaveDelay` starts at 23; this port adds
+  17 startup ticks so the map has begun entering from the right before the first
+  enemy appears. All waits in the wave records remain byte-for-byte unchanged.
+  When the delay reaches zero the next wave entry
   is spawned, `wait = 0` spawns the following entry in the same tick, and an entry
   that cannot be spawned because all slots are busy is skipped with its wait
   value applied.
-- `move_enemies` adds 2 to the movement timer (CPC runs at 25 Hz, the timer is
-  written twice per frame there), resets it when it passes the entry's reset
+- `move_enemies` runs every second 50 Hz interrupt, independently of player
+  input; the map advances two ZX pixels in that same interval, matching one CPC
+  pixel per wave/movement tick. It adds 2 to the movement timer (CPC runs at
+  25 Hz, the timer is written twice per frame there), resets it when it passes
+  the entry's reset
   point, then selects move 2 when the timer is above the rocker value and move 1
   otherwise. X steps by `(move & 7) - 2` CPC byte columns, Y by `(move >> 3) - 8`
   raster rows. Leaving X 11..101 or Y 2..191 frees the slot (`Y = 0`, `X = 128`),
   also as in the CPC original.
-- Waves 1..4 of `EG_Wave_Data_Converted.asm` are embedded byte for byte (12
-  entries, then the `#FE` end marker). The demo restarts the list after 72 ticks
-  instead of running the CPC end-of-game sequence.
-- Art: the page-5 block holds one base frame per sprite ID used by those waves
-  (ID 1 frame 19, ID 2 frame 24, ID 4 frame 34, ID 5 frame 40, ID 9 frame 65),
-  each as four 128-byte quadrants. On spawn a slot starts loading that frame into
-  its own four patterns, one quadrant per interrupt (`#215B` index, `#265B = 0`,
-  128 bytes through `#255B`). The slot stays invisible until all four quadrants
-  are in place, so pattern memory is never written while it is displayed.
-- Drawing: X is `(X_cpc - 16) * 4`, Y is the CPC raster row + 20 because the
-  streamed playfield starts at viewport row 20.
-- Firmware (`zx_videocard/rtl/video/sprites.vhd`): sprite X is a signed 9-bit
-  coordinate (two's complement mod 512): 0..319 is on screen, 256..511 is
-  -256..-1, and pixels outside 0..319 are clipped instead of wrapping. A sprite
+- The full `EG_Wave_Data_Converted.asm` list is embedded byte for byte (201
+  wave entries followed by its two CPC `#FE` end-marker records). The demo
+  restarts the list after 72 ticks instead of running the CPC end-of-game
+  sequence.
+- Art: each CPC wave-data sprite ID 0..15 uses the original `SpriteLookup`
+  order and has two phases: the original base frame in fixed bank 5 at `#6000`
+  and the next CPC frame in bank 6 at `#C000`. Each frame is four 128-byte
+  quadrants. On spawn, and on every phase change, a slot loads the current
+  frame into its own four patterns, one full frame per interrupt (`#215B` index,
+  `#265B = 0`, 128 bytes through `#255B` per quadrant).
+- Drawing: X is `(X_cpc - 16) * 4`. Player, enemy and laser sprite Y is
+  rendered 10 rows above its CPC logic coordinate; movement and wave data remain
+  unchanged. Stars retain their separate CPC-screen centering offset.
+- Firmware (`zx_videocard/rtl/video/sprites.vhd`): sprite X wraps at 512.
+  In 320x240, 0..319 is on screen, 320..511 represents -192..-1,
+  and pixels outside 0..319 are clipped instead of wrapping. A sprite
   at X = 318 shows the leftmost two pixels of its art, and at X = 492..508
   (-20..-4) shows the right-hand part of its art clipped at the left edge.
   Enemies therefore appear and disappear smoothly at both edges: the game maps
@@ -207,9 +260,28 @@ like the CPC `cp a,128`.
   (16.12.2026 14:22, 0 errors, setup slack +0.437 ns, hold slack +0.405 ns,
   5 981 registers).
 
-The enemies are therefore static in this build: animating them needs more pattern
-blocks than the 64 available for six concurrent slots, so per-ID animation has to
-wait for the compressed enemy art and runtime pattern streaming described below.
+Normal enemies toggle between the two original CPC frames every four 25 Hz game
+ticks (12.5 Hz). The alternate frame is streamed into the slot's existing four
+patterns, so six concurrent slots still fit in the 64 sprite patterns. Explosion
+frames keep priority when a slot dies.
+
+## Combat
+
+`Combat.asm` uses the full CPC `LaserFrame0` with hardware clipping. A shot
+starts at ship Y + 2. The first collision check is at the ship on launch,
+then the shot advances six CPC bytes. Subsequent ticks use two six-byte
+steps, each with a collision check. Hits flash the target for one tick (+40);
+destruction scores +400. Score is stored in three base-100 bytes. The current
+score is drawn into the original CPC panel tiles 47..52. High score starts at
+the CPC default `012345`, is raised only when exceeded, and uses tiles 67..72.
+The three life markers use tile pairs 97/98, 99/100 and 101/102. All patterns
+come from the original `EG_Gamefont.asm` via `Convert-CpcPanelDynamics.ps1`.
+
+The player has three lives and 50 ticks of protection after a hit. When all
+three are lost, the test build restores only the lives after the original
+100-tick game-over delay; score, wave pointer and map scroll continue unchanged.
+Explosion frames 0..9 are loaded at `#4000..#53FF` through bank-5 alias `#C000`.
+Simultaneous fragments share the upload budget and may skip animation frames.
 
 ## ULA layer
 
@@ -264,15 +336,16 @@ Verified on the DivGMX card on 15–16.12.2026:
 
 ## Known limitations
 
-- Enemy sprites are static: six slots of four patterns each are all the pattern
-  RAM can hold next to the 28 player patterns, so the per-ID animation frames are
-  converted but not streamed yet. Collision/game logic, sound timing and fire are
-  not ported yet.
-- The wave demo covers waves 1..4 and then restarts them; the later waves use
-  sprite IDs whose art is not in the page-5 bank yet.
+- Terrain contact uses a 1-bit shadow sampled every second raster row and
+  updated alongside streamed columns. Movement is never blocked inside the
+  playfield: edge contact selects the original CPC grind frames and scores one
+  point per 50 Hz tick while sliding, while center-row contact takes a life.
+  Music is still pending. The Layer-2 SDRAM renderer has no CPU readback port,
+  so this shadow avoids invasive framebuffer-readback hardware changes.
+- The full wave list is present and restarts at its `#FE` marker; the original
+  end-of-game sequence is not implemented.
 - ZX interrupts are 50 Hz and not phase-locked to the 60 Hz monitor. Layer-2
   scroll/screen changes are now committed on monitor vblank (`#1F5B`), and sprite
   and tilemap commits work the same way, so tearing is avoided at the register
   level; frame pacing still shows the usual 2-3-2-3 monitor cadence.
 - The 16 CPC colours are quantized to the card's RRRGGGBB (3:3:2) format.
-- This is a rendering/streaming prototype, not yet a playable build.

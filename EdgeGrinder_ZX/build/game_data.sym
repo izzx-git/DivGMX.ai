@@ -1,2 +1,0 @@
-tile_char_ids: EQU 0x00006A00
-enemy_base_frames: EQU 0x00006000

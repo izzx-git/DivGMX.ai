@@ -243,6 +243,27 @@ foreach ($frame in $waveIdFrames.Values) {
 [System.IO.File]::WriteAllBytes((Join-Path $assetDir "enemy_wave_frames.bin"), $waveFrames)
 Write-Host "Wrote enemy_wave_frames.bin ($($waveFrames.Length) bytes, frames $($waveIdFrames.Values -join ', '))"
 
+# Full wave engine: CPC wave-data sprite IDs 0..15 index SpriteLookup
+# directly. Keep the original base frame plus the next CPC frame for each ID;
+# phase 0 is staged for fixed bank 5 and phase 1 is staged for bank 6.
+$waveAllIdFrames = @(19, 24, 30, 34, 40, 46, 52, 58, 65, 71, 77, 85, 93, 101, 107, 113)
+$waveAllFrames = New-Object byte[] (16 * 4 * 128)
+$wavePhase0 = New-Object byte[] (16 * 4 * 128)
+$wavePhase1 = New-Object byte[] (16 * 4 * 128)
+for ($id = 0; $id -lt 16; $id++) {
+    [Array]::Copy($enemyHw, $waveAllIdFrames[$id] * 4 * 128,
+        $waveAllFrames, $id * 4 * 128, 4 * 128)
+    [Array]::Copy($enemyHw, $waveAllIdFrames[$id] * 4 * 128,
+        $wavePhase0, $id * 4 * 128, 4 * 128)
+    [Array]::Copy($enemyHw, ($waveAllIdFrames[$id] + 1) * 4 * 128,
+        $wavePhase1, $id * 4 * 128, 4 * 128)
+}
+[System.IO.File]::WriteAllBytes((Join-Path $assetDir "enemy_wave_frames_all.bin"), $waveAllFrames)
+[System.IO.File]::WriteAllBytes((Join-Path $assetDir "enemy_wave_phase0.bin"), $wavePhase0)
+[System.IO.File]::WriteAllBytes((Join-Path $assetDir "enemy_wave_phase1.bin"), $wavePhase1)
+Write-Host "Wrote enemy_wave_frames_all.bin ($($waveAllFrames.Length) bytes, ID order 0..15)"
+Write-Host "Wrote enemy_wave_phase0.bin / enemy_wave_phase1.bin ($($wavePhase0.Length) bytes each)"
+
 # Preview sheet for visual comparison with the original CPC bank.
 Add-Type -AssemblyName System.Drawing
 $gamePalette = [System.IO.File]::ReadAllBytes((Join-Path $assetDir "game_palette_rrrgggbb.bin"))

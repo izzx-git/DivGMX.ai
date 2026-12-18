@@ -100,13 +100,95 @@ for ($frame = 0; $frame -lt 7; $frame++) {
     }
 }
 
+# Convert the original CPC grinding animation separately. It is swapped into
+# the player's existing 28 pattern slots only while the player is sliding.
+$grindSource = Join-Path $repoRoot "External\EdgeGrinder\Amstrad CPC source code\Source\EG_Sprites_Player_Grind.asm"
+$grindLines = [System.IO.File]::ReadAllLines($grindSource)
+$grindRaw = New-Object byte[] (7 * 22 * 6)
+$grindGroups = New-Object int[] 7
+$grindFrame = -1
+$grindGroup = -1
+$grindRowSelect = 1
+$grindXByte = 0
+foreach ($line in $grindLines) {
+    if ($line -match '^\s*\.PlayerSpriteGrind([0-6])\s*$') {
+        $grindFrame = [int]$Matches[1]
+        $grindGroup = -1
+        $grindRowSelect = 1
+        $grindXByte = 0
+        continue
+    }
+    if ($grindFrame -lt 0) { continue }
+    if ($line -match '^\s*\.PlayerSpriteGrind\d+\s*$') {
+        $grindFrame = -1
+        continue
+    }
+    $code = ($line -replace ';.*$', '').Trim()
+    if ($code -match '^ld\s+l,\(ix\+0\)$') {
+        $grindGroup++
+        $grindGroups[$grindFrame]++
+        if ($grindGroup -ge 11) { throw "Grind frame $grindFrame has more than 11 row-pair groups" }
+        $grindRowSelect = 1
+        $grindXByte = 0
+        continue
+    }
+    if ($grindGroup -lt 0) { continue }
+    if ($code -match '^res\s+3,h$') {
+        $grindRowSelect = 0
+    } elseif ($code -match '^set\s+3,h$') {
+        $grindRowSelect = 1
+    } elseif ($code -match '^inc\s+hl$') {
+        $grindXByte++
+        if ($grindXByte -gt 6) { throw "Grind frame $grindFrame writes beyond six CPC bytes per row" }
+    } elseif ($code -match '^ld\s+\(hl\),\s*(\d+)$') {
+        $value = [int]$Matches[1]
+        if ($grindXByte -ge 6) { throw "Grind frame $grindFrame writes beyond six CPC bytes per row" }
+        $rasterY = ($grindGroup * 2) + $grindRowSelect
+        if ($rasterY -ge 22) { throw "Grind frame $grindFrame writes beyond its 22-row CPC bounds" }
+        $grindRaw[($grindFrame * 132) + ($rasterY * 6) + $grindXByte] = [byte]$value
+    }
+}
+for ($frame = 0; $frame -lt 7; $frame++) {
+    if ($grindGroups[$frame] -ne 11) {
+        throw "Grind frame $frame has $($grindGroups[$frame]) row-pair groups, expected 11"
+    }
+}
+
+$grindHw = New-Object byte[] (7 * 4 * 128)
+for ($frame = 0; $frame -lt 7; $frame++) {
+    for ($quadrantY = 0; $quadrantY -lt 2; $quadrantY++) {
+        for ($quadrantX = 0; $quadrantX -lt 2; $quadrantX++) {
+            $spriteIndex = ($frame * 4) + ($quadrantY * 2) + $quadrantX
+            for ($row = 0; $row -lt 16; $row++) {
+                $sourceY = ($quadrantY * 16) + $row
+                for ($byteX = 0; $byteX -lt 8; $byteX++) {
+                    $pixels = New-Object byte[] 2
+                    for ($nibble = 0; $nibble -lt 2; $nibble++) {
+                        $outputX = ($byteX * 2) + $nibble
+                        $sourceX = ($quadrantX * 8) + [int][Math]::Floor($outputX / 2)
+                        if ($sourceX -lt 12 -and $sourceY -lt 22) {
+                            $packed = [int]$grindRaw[($frame * 132) + ($sourceY * 6) + [int][Math]::Floor($sourceX / 2)]
+                            $pair = Get-CpcMode0Pair $packed
+                            $pixels[$nibble] = [byte]$pair[$sourceX % 2]
+                        }
+                    }
+                    $grindHw[($spriteIndex * 128) + ($row * 8) + $byteX] =
+                        [byte](($pixels[0] -shl 4) -bor $pixels[1])
+                }
+            }
+        }
+    }
+}
+
 [byte[]]$firstFrame = New-Object byte[] (4 * 128)
 [Array]::Copy($hwFrames, 0, $firstFrame, 0, $firstFrame.Length)
 [System.IO.File]::WriteAllBytes((Join-Path $assetDir "player_frames_cpc_mode0.bin"), $rawFrames)
 [System.IO.File]::WriteAllBytes((Join-Path $assetDir "player_frames_hw_4sprite.bin"), $hwFrames)
+[System.IO.File]::WriteAllBytes((Join-Path $assetDir "player_grind_frames_hw_4sprite.bin"), $grindHw)
 [System.IO.File]::WriteAllBytes((Join-Path $assetDir "player_frame0_hw_4sprite.bin"), $firstFrame)
 Write-Host "Wrote player_frames_cpc_mode0.bin ($($rawFrames.Length) bytes, 7 x 12x22)"
 Write-Host "Wrote player_frames_hw_4sprite.bin ($($hwFrames.Length) bytes, 7 frames x 4 sprite quadrants)"
+Write-Host "Wrote player_grind_frames_hw_4sprite.bin ($($grindHw.Length) bytes, 7 grind frames x 4 quadrants)"
 Write-Host "Wrote player_frame0_hw_4sprite.bin ($($firstFrame.Length) bytes)"
 
 Add-Type -AssemblyName System.Drawing
@@ -147,3 +229,29 @@ $previewPath = Join-Path $assetDir "player_frames_preview.png"
 $preview.Save($previewPath, [System.Drawing.Imaging.ImageFormat]::Png)
 $preview.Dispose()
 Write-Host "Wrote player_frames_preview.png"
+
+# LaserFrame0 is the complete shot. The other routines clip its right edge.
+# Count actual IX advances: one blank pair skips both loads, and the first
+# commented defb has no corresponding address in the bullet's 8-pair list.
+$laser = New-Object byte[] 256
+$ix = 0
+$writes = 0
+foreach ($line in [IO.File]::ReadAllLines((Join-Path (Split-Path $cpcSource) "EG_Sprites_Laser.asm"))) {
+    $code = ($line -replace ';.*$', '').Trim()
+    if ($code -eq 'jp (iy)') { break }
+    if ($code -eq 'inc ixl') { $ix++ }
+    elseif ($code -eq 'ld l,(ix+0)') { $x = 0; $y = $ix + 1 }
+    elseif ($code -eq 'inc hl') { $x++ }
+    elseif ($code -eq 'res 3,h') { $y = $y -band 0xfe }
+    elseif ($code -eq 'set 3,h') { $y = $y -bor 1 }
+    elseif ($code -match '^ld \(hl\),(\d+)$') {
+        if ($x -ge 6 -or $y -ge 16) { throw "Laser pixel outside 24x16" }
+        $pair = Get-CpcMode0Pair ([int]$Matches[1])
+        $offset = ($x -shr 2)*128 + $y*8 + ($x % 4)*2
+        $laser[$offset] = 17 * $pair[0]
+        $laser[$offset+1] = 17 * $pair[1]
+        $writes++
+    }
+}
+if ($ix -ne 16 -or $writes -ne 40) { throw "Unexpected LaserFrame0: IX=$ix, writes=$writes" }
+[IO.File]::WriteAllBytes((Join-Path $assetDir "laser_hw.bin"), $laser)
