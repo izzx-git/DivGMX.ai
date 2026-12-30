@@ -1,0 +1,364 @@
+# file opened: LoaderTRD.asm
+  1   0000              ; TR-DOS loader for Edge Grinder (DivGMX).
+  2   0000              ; BASIC loads this CODE at 24576 and does RANDOMIZE USR 24576.
+  3   0000              ; Uses TR-DOS #3D13 to load code files by name.
+  4   0000
+  5   0000              	DEVICE ZXSPECTRUM128
+  6   0000              	ORG #6000
+  7   6000
+  8   6000              PAGE0	equ 16
+  9   6000              PAGE1	equ 17
+ 10   6000              PAGE2	equ 18
+ 11   6000              PAGE3	equ 19
+ 12   6000              PAGE4	equ 20
+ 13   6000              PAGE6	equ 22
+ 14   6000              PAGE7	equ 23
+ 15   6000
+ 16   6000              start:
+ 17   6000 F3           	di
+ 18   6001 31 F0 5F     	ld sp,#5FF0
+ 19   6004 AF           	xor a
+ 20   6005 32 5C 5B     	ld (#5B5C),a		; no BASIC error handling
+ 21   6008 0E 18        	ld c,#18			; init TR-DOS system variables
+ 22   600A CD 13 3D     	call #3D13
+ 23   600D
+ 24   600D              	; ---- Init Layer 2 capture through window #C000 ----
+ 25   600D 01 5B 10     	ld bc,#105B
+ 26   6010 AF           	xor a
+ 27   6011 ED 79        	out (c),a			; capture off, display off
+ 28   6013 01 5B 11     	ld bc,#115B
+ 29   6016 AF           	xor a
+ 30   6017 ED 79        	out (c),a			; capture base low = #00
+ 31   6019 01 5B 12     	ld bc,#125B
+ 32   601C 3E C0        	ld a,#C0
+ 33   601E ED 79        	out (c),a			; capture base high = #C0 (window #C000)
+ 34   6020 01 5B 13     	ld bc,#135B
+ 35   6023 3E 01        	ld a,#01
+ 36   6025 ED 79        	out (c),a			; 320x240
+ 37   6027
+ 38   6027 01 5B 18     	ld bc,#185B
+ 39   602A AF           	xor a
+ 40   602B ED 79        	out (c),a
+ 41   602D 01 5B 19     	ld bc,#195B
+ 42   6030 ED 79        	out (c),a
+ 43   6032 01 5B 1A     	ld bc,#1A5B
+ 44   6035 3E FF        	ld a,#FF
+ 45   6037 ED 79        	out (c),a
+ 46   6039 01 5B 1B     	ld bc,#1B5B
+ 47   603C 3E 01        	ld a,#01
+ 48   603E ED 79        	out (c),a
+ 49   6040 01 5B 1C     	ld bc,#1C5B
+ 50   6043 AF           	xor a
+ 51   6044 ED 79        	out (c),a
+ 52   6046 01 5B 1D     	ld bc,#1D5B
+ 53   6049 3E FF        	ld a,#FF
+ 54   604B ED 79        	out (c),a
+ 55   604D
+ 56   604D 01 5B 00     	ld bc,#005B
+ 57   6050 3E 09        	ld a,#09
+ 58   6052 ED 79        	out (c),a			; ULA visible under L2
+ 59   6054 01 5B 20     	ld bc,#205B
+ 60   6057 AF           	xor a
+ 61   6058 ED 79        	out (c),a			; sprites off
+ 62   605A 01 5B 30     	ld bc,#305B
+ 63   605D ED 79        	out (c),a			; tilemap off
+ 64   605F D3 FE        	out (#FE),a
+ 65   6061
+ 66   6061              	; Set palette (global, pens 0..15).
+ 67   6061 01 5B 28     	ld bc,#285B
+ 68   6064 AF           	xor a
+ 69   6065 ED 79        	out (c),a
+ 70   6067 01 5B 29     	ld bc,#295B
+ 71   606A 21 F9 61     	ld hl,palette
+ 72   606D 16 10        	ld d,16
+ 73   606F              .pal:
+ 74   606F 7E           	ld a,(hl)
+ 75   6070 ED 79        	out (c),a
+ 76   6072 23           	inc hl
+ 77   6073 15           	dec d
+ 78   6074 20 F9        	jr nz,.pal
+ 79   6076
+ 80   6076 01 5B 14     	ld bc,#145B
+ 81   6079 AF           	xor a
+ 82   607A ED 79        	out (c),a
+ 83   607C 01 5B 15     	ld bc,#155B
+ 84   607F ED 79        	out (c),a
+ 85   6081 01 5B 16     	ld bc,#165B
+ 86   6084 ED 79        	out (c),a
+ 87   6086
+ 88   6086              	; ---- Load splash chunks to #C000 with L2 capture enabled ----
+ 89   6086              	; Writing to the paged RAM window avoids the ROM/system writes that
+ 90   6086              	; corrupt a #0000 capture window while TR-DOS is running.
+ 91   6086
+ 92   6086              	; chunk 0
+ 93   6086 3E 10        	ld a,PAGE0
+ 94   6088 CD A6 61     	call set_page
+ 95   608B 01 5B 10     	ld bc,#105B
+ 96   608E 3E 15        	ld a,#15			; display on, capture on, page 0
+ 97   6090 ED 79        	out (c),a
+ 98   6092 21 09 62     	ld hl,name_s0
+ 99   6095 11 00 C0     	ld de,#C000
+100   6098 CD AE 61     	call load_file
+101   609B
+102   609B              	; chunk 1
+103   609B 3E 11        	ld a,PAGE1
+104   609D CD A6 61     	call set_page
+105   60A0 01 5B 10     	ld bc,#105B
+106   60A3 3E 35        	ld a,#35			; capture page 1
+107   60A5 ED 79        	out (c),a
+108   60A7 21 12 62     	ld hl,name_s1
+109   60AA 11 00 C0     	ld de,#C000
+110   60AD CD AE 61     	call load_file
+111   60B0
+112   60B0              	; chunk 2
+113   60B0 3E 12        	ld a,PAGE2
+114   60B2 CD A6 61     	call set_page
+115   60B5 01 5B 10     	ld bc,#105B
+116   60B8 3E 55        	ld a,#55
+117   60BA ED 79        	out (c),a
+118   60BC 21 1B 62     	ld hl,name_s2
+119   60BF 11 00 C0     	ld de,#C000
+120   60C2 CD AE 61     	call load_file
+121   60C5
+122   60C5              	; chunk 3
+123   60C5 3E 13        	ld a,PAGE3
+124   60C7 CD A6 61     	call set_page
+125   60CA 01 5B 10     	ld bc,#105B
+126   60CD 3E 75        	ld a,#75
+127   60CF ED 79        	out (c),a
+128   60D1 21 24 62     	ld hl,name_s3
+129   60D4 11 00 C0     	ld de,#C000
+130   60D7 CD AE 61     	call load_file
+131   60DA
+132   60DA              	; chunk 4
+133   60DA 3E 14        	ld a,PAGE4
+134   60DC CD A6 61     	call set_page
+135   60DF 01 5B 10     	ld bc,#105B
+136   60E2 3E 95        	ld a,#95
+137   60E4 ED 79        	out (c),a
+138   60E6 21 2D 62     	ld hl,name_s4
+139   60E9 11 00 C0     	ld de,#C000
+140   60EC CD AE 61     	call load_file
+141   60EF
+142   60EF              	; Show splash (display on, capture off, page 0).
+143   60EF 3E 10        	ld a,PAGE0
+144   60F1 CD A6 61     	call set_page
+145   60F4 01 5B 10     	ld bc,#105B
+146   60F7 3E 09        	ld a,#09
+147   60F9 ED 79        	out (c),a
+148   60FB 01 5B 1F     	ld bc,#1F5B
+149   60FE ED 49        	out (c),c
+150   6100 FB           	ei
+151   6101 76           	halt
+152   6102 01 5B 1F     	ld bc,#1F5B
+153   6105 ED 49        	out (c),c
+154   6107 76           	halt
+155   6108 F3           	di
+156   6109
+157   6109              	; Wait for any key press + release (all 8 keyboard matrix rows).
+158   6109              .wait_press:
+159   6109 CD E7 61     	call key_pressed
+160   610C 28 FB        	jr z,.wait_press
+161   610E              .wait_release:
+162   610E CD E7 61     	call key_pressed
+163   6111 20 FB        	jr nz,.wait_release
+164   6113
+165   6113              	; Hide ULA and Layer 2 before loading game modules. Bank 5 holds BASIC
+166   6113              	; screen junk, which would show through transparent tilemap pixels on the
+167   6113              	; title screen if the ULA stayed visible.
+168   6113 01 5B 00     	ld bc,#005B
+169   6116 AF           	xor a
+170   6117 ED 79        	out (c),a
+171   6119 01 5B 10     	ld bc,#105B
+172   611C ED 79        	out (c),a
+173   611E 01 5B 1F     	ld bc,#1F5B
+174   6121 ED 49        	out (c),c
+175   6123 FB           	ei
+176   6124 76           	halt
+177   6125 01 5B 1F     	ld bc,#1F5B
+178   6128 ED 49        	out (c),c
+179   612A F3           	di
+180   612B
+181   612B              	; ---- Load game modules ----
+182   612B              	; tables -> bank 1 at #C000
+183   612B 3E 11        	ld a,PAGE1
+184   612D CD A6 61     	call set_page
+185   6130 21 36 62     	ld hl,name_tables
+186   6133 11 00 C0     	ld de,#C000
+187   6136 CD AE 61     	call load_file
+188   6139
+189   6139              	; Initialize global palette window 1 (used by tilemap and sprites).
+190   6139              	; The first 16 bytes of tables C are the original CPC game palette.
+191   6139 01 5B 28     	ld bc,#285B
+192   613C 3E 10        	ld a,16
+193   613E ED 79        	out (c),a
+194   6140 01 5B 29     	ld bc,#295B
+195   6143 21 00 C0     	ld hl,#C000
+196   6146 16 10        	ld d,16
+197   6148              .pal1:
+198   6148 7E           	ld a,(hl)
+199   6149 ED 79        	out (c),a
+200   614B 23           	inc hl
+201   614C 15           	dec d
+202   614D 20 F9        	jr nz,.pal1
+203   614F
+204   614F              	; uploads -> bank 3 at #C000
+205   614F 3E 13        	ld a,PAGE3
+206   6151 CD A6 61     	call set_page
+207   6154 21 3F 62     	ld hl,name_uploads
+208   6157 11 00 C0     	ld de,#C000
+209   615A CD AE 61     	call load_file
+210   615D
+211   615D              	; art staging -> bank 4 at #C000
+212   615D 3E 14        	ld a,PAGE4
+213   615F CD A6 61     	call set_page
+214   6162 21 48 62     	ld hl,name_artstg
+215   6165 11 00 C0     	ld de,#C000
+216   6168 CD AE 61     	call load_file
+217   616B
+218   616B              	; enemy phase 1 -> bank 6 at #C000
+219   616B 3E 16        	ld a,PAGE6
+220   616D CD A6 61     	call set_page
+221   6170 21 51 62     	ld hl,name_enemy1
+222   6173 11 00 C0     	ld de,#C000
+223   6176 CD AE 61     	call load_file
+224   6179
+225   6179              	; title -> bank 7 at #C000
+226   6179 3E 17        	ld a,PAGE7
+227   617B CD A6 61     	call set_page
+228   617E 21 5A 62     	ld hl,name_title7
+229   6181 11 00 C0     	ld de,#C000
+230   6184 CD AE 61     	call load_file
+231   6187
+232   6187              	; main game -> #8000 (bank 2 fixed), page 2 selected for safety
+233   6187 3E 12        	ld a,PAGE2
+234   6189 CD A6 61     	call set_page
+235   618C 21 63 62     	ld hl,name_main
+236   618F 11 00 80     	ld de,#8000
+237   6192 CD AE 61     	call load_file
+238   6195
+239   6195              	; Music tracks -> fixed bank 5 at #6300 (WON4 at #6300, EDGEA at #6600).
+240   6195              	; #6300 is above the loader (#6000..#6263) and above the stack (top #5FF0,
+241   6195              	; grows down) and below #8000 main code. Page 2 window mapping is untouched.
+242   6195 21 6C 62     	ld hl,name_music
+243   6198 11 00 63     	ld de,#6300
+244   619B CD AE 61     	call load_file
+245   619E
+246   619E              	; Final page 0 and jump to main.
+247   619E 3E 10        	ld a,PAGE0
+248   61A0 CD A6 61     	call set_page
+249   61A3 C3 00 80     	jp #8000
+250   61A6
+251   61A6              ; ---------------------------------------------------------------------------
+252   61A6              ; Set 128K page at #C000. A = #10+#page. Preserves HL/DE.
+253   61A6              ; ---------------------------------------------------------------------------
+254   61A6              set_page:
+255   61A6 C5           	push bc
+256   61A7 01 FD 7F     	ld bc,#7FFD
+257   61AA ED 79        	out (c),a
+258   61AC C1           	pop bc
+259   61AD C9           	ret
+260   61AE
+261   61AE              ; ---------------------------------------------------------------------------
+262   61AE              ; Load file from TR-DOS.
+263   61AE              ; HL = pointer to filename (8 name + 1 ext), DE = load address
+264   61AE              ; ---------------------------------------------------------------------------
+265   61AE              load_file:
+266   61AE D5           	push de
+267   61AF 0E 13        	ld c,#13		; move file name to sys vars
+268   61B1 CD 13 3D     	call #3D13
+269   61B4 79           	ld a,c
+270   61B5 FE FF        	cp #FF
+271   61B7 28 26        	jr z,.failed
+272   61B9 0E 0A        	ld c,#0A		; find file
+273   61BB CD 13 3D     	call #3D13
+274   61BE 79           	ld a,c
+275   61BF FE FF        	cp #FF
+276   61C1 28 1C        	jr z,.failed
+277   61C3 0E 08        	ld c,#08		; read file descriptor
+278   61C5 CD 13 3D     	call #3D13
+279   61C8 79           	ld a,c
+280   61C9 FE FF        	cp #FF
+281   61CB 28 12        	jr z,.failed
+282   61CD E1           	pop hl			; load address
+283   61CE ED 5B EB 5C  	ld de,(#5CEB)		; track/sector position
+284   61D2 3A EA 5C     	ld a,(#5CEA)		; sector count
+285   61D5 47           	ld b,a
+286   61D6 0E 05        	ld c,#05		; read sectors
+287   61D8 CD 13 3D     	call #3D13
+288   61DB 79           	ld a,c
+289   61DC FE FF        	cp #FF
+290   61DE C0           	ret nz
+291   61DF              .failed:
+292   61DF 3E 02        	ld a,#02		; red border on TR-DOS error
+293   61E1 D3 FE        	out (#FE),a
+294   61E3 F3           	di
+295   61E4              .halt:
+296   61E4 76           	halt
+297   61E5 18 FD        	jr .halt
+298   61E7
+299   61E7              ; ---------------------------------------------------------------------------
+300   61E7              ; NZ if any keyboard key is pressed.
+301   61E7              ; ---------------------------------------------------------------------------
+302   61E7              key_pressed:
+303   61E7 01 FE FE     	ld bc,#FEFE
+304   61EA 16 08        	ld d,8
+305   61EC              .row:
+306   61EC ED 78        	in a,(c)
+307   61EE 2F           	cpl
+308   61EF E6 1F        	and #1F
+309   61F1 C0           	ret nz
+310   61F2 CB 00        	rlc b
+311   61F4 15           	dec d
+312   61F5 20 F5        	jr nz,.row
+313   61F7 AF           	xor a
+314   61F8 C9           	ret
+315   61F9
+316   61F9              palette:
+317   61F9 00 80 F0 1C  	db #00,#80,#F0,#1C,#E0,#10,#FC,#01
+317   61FD E0 10 FC 01
+318   6201 81 11 13 F3  	db #81,#11,#13,#F3,#F1,#03,#1F,#FF
+318   6205 F1 03 1F FF
+319   6209
+320   6209              ; TR-DOS filenames (8 name + 1 ext), space padded.
+321   6209 73 70 6C 61  name_s0:	db "splash0 C"
+321   620D 73 68 30 20
+321   6211 43
+322   6212 73 70 6C 61  name_s1:	db "splash1 C"
+322   6216 73 68 31 20
+322   621A 43
+323   621B 73 70 6C 61  name_s2:	db "splash2 C"
+323   621F 73 68 32 20
+323   6223 43
+324   6224 73 70 6C 61  name_s3:	db "splash3 C"
+324   6228 73 68 33 20
+324   622C 43
+325   622D 73 70 6C 61  name_s4:	db "splash4 C"
+325   6231 73 68 34 20
+325   6235 43
+326   6236 74 61 62 6C  name_tables:	db "tables  C"
+326   623A 65 73 20 20
+326   623E 43
+327   623F 75 70 6C 6F  name_uploads:	db "uploads C"
+327   6243 61 64 73 20
+327   6247 43
+328   6248 61 72 74 73  name_artstg:	db "artstg  C"
+328   624C 74 67 20 20
+328   6250 43
+329   6251 65 6E 65 6D  name_enemy1:	db "enemy1  C"
+329   6255 79 31 20 20
+329   6259 43
+330   625A 74 69 74 6C  name_title7:	db "title7  C"
+330   625E 65 37 20 20
+330   6262 43
+331   6263 6D 61 69 6E  name_main:	db "main    C"
+331   6267 20 20 20 20
+331   626B 43
+332   626C 6D 75 73 69  name_music:	db "music   C"
+332   6270 63 20 20 20
+332   6274 43
+333   6275
+334   6275              	assert $ <= #6300
+335   6275              	savebin "build/loader_trd.bin", #6000, $-#6000
+336   6275              	end start
+# file closed: LoaderTRD.asm

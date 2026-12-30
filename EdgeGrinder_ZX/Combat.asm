@@ -46,7 +46,9 @@ sample_stars:
 
 ; HL = scroll of the next display screen, even, including 320 at wrap.
 ; Each star uses its own sprite slot 54..63. When terrain under a star is
-; non-zero the star is hidden (terrain covers it).
+; non-zero the star is hidden (terrain covers it). Blink like the CPC: swap
+; bright green (palette 10) and dark green (palette 4) slowly, with the last
+; five stars in the opposite phase (see EG_Stars3.asm).
 draw_stars:
 	srl h
 	rr l
@@ -88,6 +90,40 @@ draw_stars:
 	push bc
 	call put_sprite
 	pop bc
+	; Blink: rewrite byte 0 of this slot's pattern. Slots 54..58 and 59..63
+	; use opposite colours, and the pair swaps slowly.
+	push bc			; preserve B=count, C=slot
+	ld a,e
+	sub 54
+	cp 5
+	ld h,0
+	jr c,.group0
+	ld h,1
+.group0:
+	ld a,(star_phase)
+	and #20
+	jr z,.phase0
+	ld a,1
+	jr .phase1
+.phase0:
+	xor a
+.phase1:
+	xor h
+	or a
+	ld a,#AA		; bright green (palette slot 10)
+	jr z,.star_col
+	ld a,#44		; dark green (palette slot 4)
+.star_col:
+	push af
+	ld bc,#215B
+	out (c),e
+	ld bc,#265B
+	xor a			; PAT_OFF = 0
+	out (c),a
+	ld bc,#255B
+	pop af
+	out (c),a
+	pop bc
 	push de
 	ld de,160
 	add iy,de
@@ -122,7 +158,7 @@ latch_fire:
 	ld (pressed),a
 	ret
 
-combat_tick:
+sync_ship_coords:
 	ld hl,(player_x)
 	ld a,l
 	and 3
@@ -135,6 +171,10 @@ combat_tick:
 	ld (ship_x),a
 	ld a,(player_y)
 	ld (ship_y),a
+	ret
+
+combat_tick:
+	call sync_ship_coords
 	ld a,(pressed)
 	ld b,a
 	xor a
@@ -175,15 +215,17 @@ combat_tick:
 	dec (hl)
 	ld a,(hl)
 	cp 128
-	ret nz
-	; Temporary test restart: restore lives only; leave score, wave and map intact.
-	xor a
-	ld (hl),a
-	ld a,3
-	ld (lives),a
+	jr nz,.over_wait
+	; Final life lost: game-over countdown (shield 228 -> 128) is complete.
+	; Request the transition from .main_loop at a clean stack boundary.
+	; Keep shield=128 (bit 7 set) so player_tick keeps the ship hidden and
+	; process_wave does not spawn new waves during the last frame. EDGEA
+	; keeps playing (music_state stays 1); no WIN_ENTRY on death.
 	ld a,1
-	ld (panel_lives_dirty),a
+	ld (flow_req),a
 	ret
+.over_wait:
+	jp process_wave
 
 advance_shot:
 	ld a,(bullet_x)
@@ -228,23 +270,75 @@ draw_laser:
 	inc e
 	jp put_sprite
 
-; EG_Collision5: compare in CPC byte columns and raster rows. Adding the
-; overlap before the unsigned comparison also handles Y near the top edge.
+; EG_Collision5: compare enemy origins against the player's CPC-space hit
+; window in byte columns and raster rows. The window is inset from the drawn
+; 24x22 player and 24x21 enemy art, so a visible gap never kills or shoots.
+; X hi / Y hi are exclusive bounds (inclusive maximum + 1).
+; Output on hit: carry set, IX = hit enemy slot.
+enemy_hit_test:
+	ld a,(hit_x_lo)
+	ld c,a
+	ld a,(hit_x_hi)
+	ld d,a
+	ld a,(hit_y_lo)
+	ld e,a
+	ld a,(hit_y_hi)
+	ld h,a
+	ld ix,enemy_slots+80
+	ld b,6
+.loop:
+	bit 7,(ix+0)		; free slot
+	jr nz,.next
+	ld a,(ix+13)		; explosions never collide
+	or a
+	jr nz,.next
+	ld a,(ix+9)
+	cp #FF			; no art assigned
+	jr z,.next
+	; Collide for any active non-explosion slot, including pending upload,
+	; so enemies cannot "ghost" through the player/shot while invisible.
+	ld a,(ix+0)
+	cp c
+	jr c,.next
+	cp d
+	jr nc,.next
+	ld a,(ix+1)
+	cp e
+	jr c,.next
+	cp h
+	jr nc,.next
+	scf
+	ret
+.next:
+	push de
+	push hl
+	ld de,-16
+	add ix,de
+	pop hl
+	pop de
+	djnz .loop
+	or a
+	ret
+
 hit_test_shot:
 	ld a,(bullet_x)
 	bit 7,a
 	ret nz
 	sub 5
-	ld e,a
+	ld (hit_x_lo),a
+	add a,11		; enemy X <= bullet_x+5, as in EG_Collision5
+	ld (hit_x_hi),a
 	ld a,(bullet_y)
-	ld d,a
-	ld bc,#0B24
-	call overlap
+	sub 20
+	ld (hit_y_lo),a
+	add a,36		; enemy Y <= bullet_y+15
+	ld (hit_y_hi),a
+	call enemy_hit_test
 	ret nc
 	call remove_shot
 	dec (ix+7)
 	jr z,.destroy
-	ld (ix+15),1
+	ld (ix+15),3		; hit flash: hide two ticks, then show again
 	ld hl,score		; chipping score +40 goes in the low base-100 byte
 	ld a,40
 	jr add_score
@@ -273,70 +367,27 @@ add_score:
 	ld (panel_score_dirty),a
 	ret
 
-; Input rectangle: E/D = left/top, B/C = width/height.
-; Enemy CPC art is 6 byte-columns x 21 raster rows. Test both complete
-; rectangles; checking only the enemy origin missed hits on its left/top edge.
-overlap:
-	ld a,e
-	add a,b
-	ld (overlap_right),a
-	ld a,d
-	add a,c
-	ld (overlap_bottom),a
-	ld ix,enemy_slots+80
-	ld l,6
-.loop:
-	ld a,(ix+13)
-	or a
-	jr nz,.next
-	ld a,(ix+10)
-	cp 4
-	jr nz,.next
-	ld a,(ix+0)
-	ld b,a
-	ld a,(overlap_right)
-	cp b
-	jr c,.next
-	jr z,.next			; query right <= enemy left
-	ld a,b
-	add a,6
-	cp e
-	jr c,.next
-	jr z,.next			; enemy right <= query left
-	ld a,(ix+1)
-	ld c,a
-	ld a,(overlap_bottom)
-	cp c
-	jr c,.next
-	jr z,.next			; query bottom <= enemy top
-	ld a,c
-	add a,21
-	cp d
-	jr c,.next
-	jr z,.next			; enemy bottom <= query top
-	scf
-	ret
-.next:
-	push de
-	ld de,-16
-	add ix,de
-	pop de
-	dec l
-	jr nz,.loop
-	or a
-	ret
-
 hit_test_ship:
 	ld a,(ship_x)
 	sub 4
-	ld e,a
+	ld (hit_x_lo),a
+	add a,9			; enemy X <= ship_x+4, as in EG_Collision5
+	ld (hit_x_hi),a
 	ld a,(ship_y)
 	sub 16
-	ld d,a
-	ld bc,#0921
-	call overlap
+	ld (hit_y_lo),a
+	add a,33		; enemy Y <= ship_y+16
+	ld (hit_y_hi),a
+	call enemy_hit_test
 	ret nc
 	jp player_died
+
+post_move_enemy_hit:
+	call sync_ship_coords
+	ld a,(shield)
+	or a
+	ret nz
+	jp hit_test_ship
 
 ; Shared CPC-style player loss path, called by enemy and terrain collisions.
 player_died:
@@ -362,12 +413,13 @@ player_died:
 	ld a,50
 	jr nz,.alive
 	call remove_shot
-	ld a,(player_frame)
-	ld b,0
-	call set_frame_sprites
 	ld a,228
 .alive:
 	ld (shield),a
+	; Hide player ship immediately; explosion fragments use enemy slots.
+	ld a,(player_frame)
+	ld b,0
+	call set_frame_sprites
 	ld ix,enemy_slots
 	ld hl,directions
 	ld b,6
@@ -377,7 +429,11 @@ player_died:
 	ld a,(ship_y)
 	ld (ix+1),a
 	ld a,(hl)
+	push hl
+	push bc
 	call explode
+	pop bc
+	pop hl
 	inc hl
 	ld de,16
 	add ix,de
@@ -393,37 +449,73 @@ explode:
 	ld (ix+15),0
 	ld (ix+9),255
 	ld (ix+10),5
+	; Always hide this slot's quadrants before it becomes an explosion
+	; fragment: a stale ATTR would leave an enemy sprite on screen.
+	xor a
+	ld (ix+12),a
+	ld e,(ix+11)
+	ld d,4
+.hide:
+	ld bc,#215B
+	out (c),e
+	ld bc,#245B
+	xor a
+	out (c),a
+	inc e
+	dec d
+	jr nz,.hide
 	ret
 
-; One full explosion upload per interrupt at most. Rotate the cursor so
-; simultaneous fragments can skip frames without starving later slots.
+; Explosion frame source is fixed bank 5 #4000 + frame*512. Uploads share
+; the one-per-interrupt budget with normal enemy phases and the panel.
 upload_explosion:
 	ld (ix+9),a
 	add a,a
 	add a,#40
 upload_frame:
+	push af
+	ld a,(upload_count)
+	inc a
+	ld (upload_count),a		; at most one big upload per interrupt
+	pop af
 	ld h,a
 	ld l,0
-	ld e,(ix+11)
-	ld d,4
+	; Keep the slot visible across routine phase/explosion pattern uploads:
+	; hiding it here would make it disappear on scroll-only frames, because
+	; draw_enemies only runs on 25 Hz ticks.  Both old and new frames are
+	; valid art, and setup_enemy/explode/remove hide the slot explicitly when
+	; its pattern block or role changes.
+	ld d,0
 .quad:
+	ld a,(ix+11)
+	add a,d
+	ld e,a
 	ld bc,#215B
 	out (c),e
-	ld b,#26
+	ld bc,#265B
 	xor a
-	out (c),a
-	; OUTI decrements B before driving the address bus (#265B -> #255B).
-	dup 128
-	outi
-	inc b
+	out (c),a			; PAT_OFF = 0
+	ld bc,#255B
+	ld e,32			; 32 * 4 = 128 bytes; BC=#255B for OUT (C),A
+.byte4:
+	dup 4
+	ld a,(hl)
+	out (c),a			; auto-increments PAT_OFF
+	inc hl
 	edup
-	inc e
-	dec d
-	jp nz,.quad
+	dec e
+	jr nz,.byte4
+	inc d
+	ld a,d
+	cp 4
+	jr nz,.quad
 	ld (ix+10),4
 	ret
 
 update_panel:
+	ld a,(upload_count)
+	cp 2
+	ret nc			; defer panel upload; dirty flags stay set
 	ld a,(panel_score_dirty)
 	or a
 	jr nz,.dirty
@@ -435,6 +527,9 @@ update_panel:
 	ld bc,#7FFD
 	ld a,PAGE3_VALUE
 	out (c),a
+	ld a,(upload_count)
+	inc a
+	ld (upload_count),a
 	ld a,(panel_score_dirty)
 	or a
 	jr z,.lives
@@ -605,13 +700,15 @@ upload_raw_pat:
 	out (c),h
 	pop hl
 	ld bc,#3E5B
-	ld d,32
-.r:
+	ld d,8			; 8 * 4 = 32 bytes; BC=#3E5B stays intact
+.r4:
+	dup 4
 	ld a,(hl)
 	out (c),a
 	inc hl
+	edup
 	dec d
-	jr nz,.r
+	jr nz,.r4
 	ret
 
 ; Three CPC life markers occupy tile pairs 97/98, 99/100 and 101/102.
@@ -627,8 +724,8 @@ draw_lives:
 	push de
 	ld a,(lives)
 	cp c
-	jr c,.blank
 	jr z,.blank
+	jr c,.blank
 	ld hl,life_on_left
 	call upload_raw_pat
 	pop de
@@ -661,7 +758,9 @@ draw_lives:
 star_pat:	db 54
 score_digits:	ds 6
 high_score_digits:	ds 6
-overlap_right:	db 0
-overlap_bottom:	db 0
+hit_x_lo:	db 0
+hit_x_hi:	db 0
+hit_y_lo:	db 0
+hit_y_hi:	db 0
 
 

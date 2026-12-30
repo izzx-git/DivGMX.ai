@@ -1,4 +1,0 @@
-1. The phase of the video output clock signal has been shifted. The jitter effect has been removed when the AlexEKB encoder is externally clocked.
-2. Added turbo mode indication.
-3. The AD1 jumper enables Pseudo TR-DOS mode, ServiceROM startup upon reset and switching the SD card reader to Z-controller mode.
-4. Added FF port.

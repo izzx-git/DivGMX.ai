@@ -245,7 +245,7 @@ Write-Host "Wrote enemy_wave_frames.bin ($($waveFrames.Length) bytes, frames $($
 
 # Full wave engine: CPC wave-data sprite IDs 0..15 index SpriteLookup
 # directly. Keep the original base frame plus the next CPC frame for each ID;
-# phase 0 is staged for fixed bank 5 and phase 1 is staged for bank 6.
+# phase 0 stays in bank 4 at #D400 and phase 1 is staged in bank 6 at #C000.
 $waveAllIdFrames = @(19, 24, 30, 34, 40, 46, 52, 58, 65, 71, 77, 85, 93, 101, 107, 113)
 $waveAllFrames = New-Object byte[] (16 * 4 * 128)
 $wavePhase0 = New-Object byte[] (16 * 4 * 128)

@@ -1,0 +1,48 @@
+﻿build_char_table:
+	ld iy,char_addr_table
+	ld ix,col_tiles
+	ld b,5				; five tile rows per map column
+.tile_loop:
+	ld a,(ix+0)
+	inc ix
+	; HL = tile_char_ids + tile*16 + char_x
+	ld l,a
+	ld h,0
+	add hl,hl
+	add hl,hl
+	add hl,hl
+	add hl,hl
+	ld de,TILE_CHAR_IDS
+	add hl,de
+	ld a,(char_x)
+	ld e,a
+	ld d,0
+	add hl,de
+	ld c,4				; four character rows per tile
+.char_loop:
+	ld a,(hl)
+	push hl
+	ld l,a
+	ld h,0
+	add hl,hl
+	add hl,hl
+	add hl,hl
+	add hl,hl
+	add hl,hl			; charID * 32
+	ld de,char_pixels
+	add hl,de			; HL = base source address
+	ld (iy+0),l
+	ld (iy+1),h
+	pop hl
+	inc hl
+	inc hl
+	inc hl
+	inc hl			; next character row
+	inc iy
+	inc iy
+	dec c
+	jr nz,.char_loop
+	djnz .tile_loop
+	ret
+
+

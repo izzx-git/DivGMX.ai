@@ -71,7 +71,8 @@ if ($grindFrames.Length -ne 3584) { throw "Expected 3584 grind-frame bytes, got 
 Add-Bytes $uploads $grindFrames
 if ($uploads.Count -ne 15440) { throw "Upload data layout changed: got $($uploads.Count) bytes" }
 
-# Bank 4 C000 window: BASIC-safe staging copied to fixed bank 5 at startup.
+# Bank 4 C000 window: BASIC-safe art staging. The first 5120 bytes (explosions)
+# are copied to fixed bank 5 at startup; enemy phase 0 stays at bank 4 #D400.
 # explosions (5120) + enemy phase 0 (8192) = 13312 bytes.
 $phase0 = [System.IO.File]::ReadAllBytes((Join-Path $assets "enemy_wave_phase0.bin"))
 if ($phase0.Length -ne 8192) { throw "Expected 8192 enemy phase-0 bytes, got $($phase0.Length)" }

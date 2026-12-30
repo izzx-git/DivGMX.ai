@@ -1,0 +1,6 @@
+splash_wait.wait_release: EQU 0x0000810F
+splash_wait.wait_press: EQU 0x00008107
+splash_wait: EQU 0x00008100
+splash_init.palette: EQU 0x00008062
+palette: EQU 0x00008093
+splash_init: EQU 0x00008000
